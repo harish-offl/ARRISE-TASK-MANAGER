@@ -23,7 +23,7 @@ const features = [
     icon: Layers3,
     title: 'Projects',
     description: 'Create, organize, and track projects while keeping milestones and responsibilities clear.',
-    className: 'landing-feature-orange',
+    className: 'landing-feature-peach',
   },
   {
     icon: Check,
@@ -53,7 +53,7 @@ const features = [
     icon: UsersRound,
     title: 'Team',
     description: 'Coordinate responsibilities while giving each member room to manage their own work.',
-    className: 'landing-feature-orange',
+    className: 'landing-feature-peach',
   },
   {
     icon: FileText,

@@ -5,12 +5,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: '#F3F3F1',
+        bg: '#F9F9F9',
         card: '#FFFFFF',
-        dark1: '#1F1F1F',
-        dark2: '#333333',
-        border: '#E3E3E3',
+        dark1: '#171717',
+        dark2: '#29232D',
+        border: '#EAEAEA',
         muted: '#777777',
+        peach: '#FBCE91',
+        lavender: '#DCABEC',
+        'peach-bg': '#FCEBD7',
+        'lavender-bg': '#F1E5F7',
         success: '#2E8B57',
         warning: '#D89B2B',
         danger: '#D9534F',

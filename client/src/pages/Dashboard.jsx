@@ -210,7 +210,7 @@ export default function Dashboard({ onNav }) {
         <SummaryCard icon={Target} label="Follow-ups Due" value={leadStats.followup} sub="Require action" color="#D89B2B" />
         <SummaryCard icon={CheckSquare} label="Active Tasks" value={taskStats.inprog + taskStats.todo} sub={`${taskStats.done} completed`} color="#2E8B57" />
         <SummaryCard icon={AlertCircle} label="Overdue Tasks" value={taskStats.overdue} sub="Need attention" color={taskStats.overdue > 0 ? '#D9534F' : '#AAA'} />
-        <SummaryCard icon={Users} label="WhatsApp Sent" value={leads.filter(l => l.whatsappSent).length} sub="Contacted leads" color="#F97316" />
+        <SummaryCard icon={Users} label="WhatsApp Sent" value={leads.filter(l => l.whatsappSent).length} sub="Contacted leads" color="#DCABEC" />
       </div>
 
       <div className="card" style={{ padding: 20 }}>

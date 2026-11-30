@@ -72,7 +72,7 @@ export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreat
           itemStyle="plain"
           hoverEffect="glide"
           indicator="dot"
-          highlightColor="#FB5607"
+          highlightColor="#DCABEC"
           barColor={dark ? 'rgba(38,35,46,0.78)' : 'rgba(240,240,243,0.92)'}
           textColor={dark ? '#F4F4F5' : '#18181B'}
           collapse="auto"

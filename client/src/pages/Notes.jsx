@@ -4,7 +4,7 @@ import { Trash2, Edit3, Star, Check, X } from 'lucide-react'
 import { Notes as NotesDB } from '../api/db'
 
 const COLOR_MAP = {
-  orange:'#f97316', yellow:'#eab308', purple:'#8b5cf6', cyan:'#06b6d4',
+  peach:'#FBCE91', yellow:'#eab308', lavender:'#DCABEC', cyan:'#06b6d4',
   green:'#22c55e', pink:'#ec4899', red:'#ef4444', blue:'#3b82f6'
 }
 
