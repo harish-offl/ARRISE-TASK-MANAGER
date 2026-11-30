@@ -63,6 +63,13 @@ function getCreateItems(role) {
   }
 }
 
+const topBarStyle = {
+  background: dark ? '#1A1A1A' : '#FFFFFF',
+  borderBottom: `1px solid ${dark ? '#2A2A2A' : '#E3E3E3'}`,
+  minHeight: 60,
+  color: dark ? '#F5F7FA' : '#1F1F1F'
+}
+
 export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreate }) {
   const { user } = useAuth()
   const { notifications, setNotifications } = useApp()
@@ -101,7 +108,7 @@ export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreat
 
   return (
     <div className="flex items-center justify-between px-6 py-3 gap-2 flex-wrap"
-      style={{ background: dark ? '#1A1A1A' : '#FFFFFF', borderBottom: `1px solid ${dark ? '#2A2A2A' : '#E3E3E3'}`, minHeight: 60, color: dark ? '#F5F7FA' : '#1F1F1F' }},
+      style={topBarStyle}>
 
       {/* Pill navigation */}
       <div className="hidden lg:flex min-w-0 flex-1" style={{ maxWidth: 760 }}>
