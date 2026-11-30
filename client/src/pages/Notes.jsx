@@ -28,7 +28,7 @@ function NoteCard({ note, onUpdate, onDelete }) {
 
       {/* Action bar — top, separated, never overlaps */}
       <div className="flex items-center justify-between px-4 pt-3 pb-2 flex-shrink-0"
-        style={{ borderBottom: `1px solid ${color}15` }}>
+        style={{ borderBottom: '1px solid ' + color + '15' }}>
         <div>
           {note.isStarred && <span className="text-xs" style={{ color }}>★</span>}
         </div>

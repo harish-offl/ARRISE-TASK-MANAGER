@@ -113,7 +113,7 @@ export default function Sidebar({ active, onNav, collapsed, setCollapsed, dark =
         borderRight: `1px solid ${border}`,
         color: shellText,
       }}>
-      <div className="flex items-center justify-between px-4 py-4" style={{ borderBottom: `1px solid ${border}`, minHeight: 60 }}>
+      <div className="flex items-center justify-between px-4 py-4" style={{ borderBottom: '1px solid ' + border, minHeight: 60 }}>
         {(!collapsed || mobile) && (
           <div>
             <p style={{ fontWeight: 700, fontSize: 14, letterSpacing: -0.3, color: shellText }}>ARRISE</p>
@@ -168,7 +168,12 @@ export default function Sidebar({ active, onNav, collapsed, setCollapsed, dark =
       </div>
 
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3"
-        style={{ background: dark ? '#1A1A1A' : '#fff', borderBottom: `1px solid ${dark ? '#2A2A2A' : '#E3E3E3'}`, height: 52, color: dark ? '#F5F7FA' : '#1F1F1F' }}>
+        style={{
+          background: dark ? '#1A1A1A' : '#fff',
+          borderBottom: `1px solid ${dark ? '#2A2A2A' : '#E3E3E3'}`,
+          height: 52,
+          color: dark ? '#F5F7FA' : '#1F1F1F'
+        }}>
         <div className="flex items-center gap-2">
           <div style={{ width: 28, height: 28, borderRadius: '50%', background: dark ? '#F5F7FA' : '#1F1F1F', color: dark ? '#F5F7FA' : '#1F1F1F', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>{initial}</div>
           <span style={{ fontSize: 14, fontWeight: 700 }}>ARRISE</span>
