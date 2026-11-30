@@ -7,6 +7,22 @@ if (!localStorage.getItem('arrise_v2_clean')) {
   localStorage.setItem('arrise_v2_clean', '1')
 }
 import { AnimatePresence, motion } from 'framer-motion'
+import {
+  BarChart2,
+  Calendar,
+  CheckSquare,
+  CreditCard,
+  FileArchive,
+  FileText,
+  FolderOpen,
+  LayoutDashboard,
+  ListTodo,
+  Receipt,
+  Settings as SettingsIcon,
+  TrendingUp,
+  UserCheck,
+  Users,
+} from 'lucide-react'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { AppProvider } from './context/AppContext'
@@ -71,7 +87,7 @@ const ALL_NAV = [
   { id: 'reports',    icon: BarChart2,       label: 'Reports' },
   { id: 'calendar',   icon: Calendar,        label: 'Calendar' },
   { id: 'documents',  icon: FileArchive,     label: 'Documents' },
-  { id: 'settings',   icon: Settings,        label: 'Settings' },
+  { id: 'settings',   icon: SettingsIcon,    label: 'Settings' },
 ]
 
 const PARTNER_NAV = [
@@ -79,7 +95,7 @@ const PARTNER_NAV = [
   { id: 'tasks', icon: CheckSquare, label: 'My Tasks' },
   { id: 'todos', icon: ListTodo, label: 'My To-Dos' },
   { id: 'calendar', icon: Calendar, label: 'Calendar' },
-  { id: 'settings', icon: Settings, label: 'Settings' },
+  { id: 'settings', icon: SettingsIcon, label: 'Settings' },
 ]
 
 const TEAM_LEAD_NAV = [
@@ -96,7 +112,7 @@ const EMPLOYEE_NAV = [
   { id: 'todos', icon: ListTodo, label: 'To-Dos' },
   { id: 'calendar', icon: Calendar, label: 'Calendar' },
   { id: 'documents', icon: FileArchive, label: 'Documents' },
-  { id: 'settings', icon: Settings, label: 'Settings' },
+  { id: 'settings', icon: SettingsIcon, label: 'Settings' },
 ]
 
 // Quick create items per role
