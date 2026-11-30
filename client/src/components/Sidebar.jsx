@@ -170,7 +170,7 @@ export default function Sidebar({ active, onNav, collapsed, setCollapsed, dark =
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3"
         style={{
           background: dark ? '#1A1A1A' : '#fff',
-          borderBottom: `1px solid ${dark ? '#2A2A2A' : '#E3E3E3'}`,
+          borderBottom: '1px solid ' + (dark ? '#2A2A2A' : '#E3E3E3'),
           height: 52,
           color: dark ? '#F5F7FA' : '#1F1F1F'
         }}>

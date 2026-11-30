@@ -24,7 +24,7 @@ function NoteCard({ note, onUpdate, onDelete }) {
       exit={{ opacity: 0, scale: 0.92 }}
       whileHover={{ y: -2 }}
       className={`note-${note.color} card rounded-xl flex flex-col min-h-[160px] overflow-hidden`}
-      style={{ border: `1px solid ${color}25` }}>
+      style={{ border: '1px solid ' + color + '25' }}>
 
       {/* Action bar — top, separated, never overlaps */}
       <div className="flex items-center justify-between px-4 pt-3 pb-2 flex-shrink-0"
