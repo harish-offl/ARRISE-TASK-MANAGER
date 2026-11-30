@@ -31,6 +31,20 @@ npm run dev
 
 App runs at `http://localhost:5173`.
 
+### Vercel deployment
+
+Use the repository root as the Vercel Root Directory. Do not set `client` as the
+Root Directory. The root `vercel.json` installs and builds the Vite app in
+`client/` and publishes `client/dist`.
+
+Vercel project settings:
+
+- **Root Directory**: repository root (`.`)
+- **Framework Preset**: Vite
+- **Install Command**: `npm --prefix client ci`
+- **Build Command**: `npm --prefix client run build`
+- **Output Directory**: `client/dist`
+
 ## Features
 
 - Login / Register with local password auth

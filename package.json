@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "cd client && npm install && npm run build",
-    "dev": "cd client && npm run dev",
-    "vercel-build": "cd client && npm install && npm run build"
+    "build": "npm --prefix client run build",
+    "dev": "npm --prefix client run dev",
+    "install:client": "npm --prefix client install",
+    "vercel-build": "npm --prefix client run build"
   }
 }
