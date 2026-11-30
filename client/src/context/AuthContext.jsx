@@ -12,6 +12,19 @@ function saveUsers(users) {
   localStorage.setItem('arrise_users', JSON.stringify(users))
 }
 
+const VALID_ROLES = ['super-admin', 'admin', 'partner', 'team-lead', 'employee']
+
+function isValidRole(role) {
+  return VALID_ROLES.includes(role)
+}
+
+function normalizeRole(role) {
+  if (!role) return 'employee'
+  const lower = String(role).trim().toLowerCase()
+  if (VALID_ROLES.includes(lower)) return lower
+  return 'employee'
+}
+
 async function ensureSeedUsers() {
   const users = getUsers()
   const adminEmail = 'admin@arrise.com'
@@ -77,7 +90,7 @@ export function AuthProvider({ children }) {
           id: current.id || current.email,
           name: current.name,
           email: current.email,
-          role: current.role || 'employee',
+          role: normalizeRole(current.role),
           status: current.status || 'active',
           department: current.department || '',
           phone: current.phone || '',
@@ -144,7 +157,7 @@ export function AuthProvider({ children }) {
       id: u.id,
       name: u.name,
       email: key,
-      role: u.role || 'employee',
+      role: normalizeRole(u.role),
       status: u.status || 'active',
       department: u.department || '',
       phone: u.phone || '',
@@ -182,5 +195,4 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   )
 }
-
 export const useAuth = () => useContext(AuthContext)

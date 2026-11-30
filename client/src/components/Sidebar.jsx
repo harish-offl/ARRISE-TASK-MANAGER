@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
-const ADMIN_NAV = [
+const ALL_NAV = [
   { id: 'dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
   { id: 'leads',      icon: Users,           label: 'Leads' },
   { id: 'clients',    icon: UserCheck,       label: 'Clients' },
@@ -26,6 +26,28 @@ const ADMIN_NAV = [
   { id: 'settings',   icon: Settings,        label: 'Settings' },
 ]
 
+const ADMIN_PARTNER_NAV = [
+  { id: 'dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
+  { id: 'leads',      icon: Users,           label: 'Leads' },
+  { id: 'clients',    icon: UserCheck,       label: 'Clients' },
+  { id: 'projects',   icon: FolderOpen,      label: 'Projects' },
+  { id: 'tasks',      icon: CheckSquare,     label: 'Tasks' },
+  { id: 'todos',      icon: ListTodo,        label: 'Common To-Do' },
+  { id: 'invoices',   icon: FileText,        label: 'Invoices' },
+  { id: 'payments',   icon: CreditCard,      label: 'Payments' },
+  { id: 'revenue',    icon: TrendingUp,      label: 'Revenue' },
+  { id: 'expenses',   icon: Receipt,         label: 'Expenses' },
+  { id: 'reports',    icon: BarChart2,       label: 'Reports' },
+]
+
+const TEAM_LEAD_NAV = [
+  { id: 'dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
+  { id: 'tasks',      icon: CheckSquare,     label: 'My Tasks' },
+  { id: 'todos',      icon: ListTodo,        label: 'To-Dos' },
+  { id: 'calendar',   icon: Calendar,        label: 'Calendar' },
+  { id: 'reports',    icon: BarChart2,       label: 'Team Reports' },
+]
+
 const EMPLOYEE_NAV = [
   { id: 'employee-dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { id: 'tasks', icon: CheckSquare, label: 'My Tasks' },
@@ -35,18 +57,50 @@ const EMPLOYEE_NAV = [
   { id: 'settings', icon: Settings, label: 'Settings' },
 ]
 
+const PARTNER_NAV = [
+  { id: 'employee-dashboard', icon: LayoutDashboard, label: 'My Workspace' },
+  { id: 'tasks', icon: CheckSquare, label: 'My Tasks' },
+  { id: 'todos', icon: ListTodo, label: 'My To-Dos' },
+  { id: 'calendar', icon: Calendar, label: 'Calendar' },
+  { id: 'settings', icon: Settings, label: 'Settings' },
+]
+
+function getNavForRole(role) {
+  const r = role ? role.trim().toLowerCase() : 'employee'
+  switch (r) {
+    case 'super-admin':
+    case 'admin':
+      return ALL_NAV
+    case 'partner':
+      return PARTNER_NAV
+    case 'team-lead':
+      return TEAM_LEAD_NAV
+    case 'employee':
+    default:
+      return EMPLOYEE_NAV
+  }
+}
+
 export default function Sidebar({ active, onNav, collapsed, setCollapsed, dark = false }) {
   const { user, logout } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
   const W = collapsed ? 60 : 220
-  const NAV = user?.role === 'employee' ? EMPLOYEE_NAV : ADMIN_NAV
+  const role = user?.role ? user.role.trim().toLowerCase() : 'employee'
+  const NAV = getNavForRole(role)
 
   const initial = user?.name?.[0]?.toUpperCase() || 'A'
   const shellBg = dark ? '#1A1A1A' : '#FFFFFF'
   const shellText = dark ? '#F5F7FA' : '#1F1F1F'
   const softText = dark ? '#B7C0CA' : '#666666'
   const border = dark ? '#2A2A2A' : '#E3E3E3'
-  const roleLabel = user?.role === 'employee' ? 'Employee' : 'Admin'
+  const roleLabels = {
+    'super-admin': 'Super Admin',
+    admin: 'Admin',
+    partner: 'Partner',
+    'team-lead': 'Team Lead',
+    employee: 'Employee',
+  }
+  const roleLabel = roleLabels[role] || 'Employee'
 
   const Content = ({ mobile = false }) => (
     <div className="sidebar-wrap flex flex-col"
@@ -116,7 +170,7 @@ export default function Sidebar({ active, onNav, collapsed, setCollapsed, dark =
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3"
         style={{ background: dark ? '#1A1A1A' : '#fff', borderBottom: `1px solid ${dark ? '#2A2A2A' : '#E3E3E3'}`, height: 52, color: dark ? '#F5F7FA' : '#1F1F1F' }}>
         <div className="flex items-center gap-2">
-          <div style={{ width: 28, height: 28, borderRadius: '50%', background: dark ? '#F5F7FA' : '#1F1F1F', color: dark ? '#1F1F1F' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>{initial}</div>
+          <div style={{ width: 28, height: 28, borderRadius: '50%', background: dark ? '#F5F7FA' : '#1F1F1F', color: dark ? '#F5F7FA' : '#1F1F1F', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>{initial}</div>
           <span style={{ fontSize: 14, fontWeight: 700 }}>ARRISE</span>
         </div>
         <button onClick={() => setMobileOpen(o => !o)} style={{ color: dark ? '#F5F7FA' : '#333' }}>

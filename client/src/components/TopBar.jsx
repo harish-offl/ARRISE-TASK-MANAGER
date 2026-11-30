@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import PillNav from './PillNav'
 
-const CREATE_ITEMS = [
+const CREATE_ITEMS_FULL = [
   { label: 'Add Lead', page: 'leads', action: 'new' },
   { label: 'Add Client', page: 'clients', action: 'new' },
   { label: 'Add Employee', page: 'employees', action: 'new' },
@@ -16,6 +16,52 @@ const CREATE_ITEMS = [
   { label: 'Add Expense', page: 'expenses', action: 'new' },
   { label: 'Add Common To-Do', page: 'todos', action: 'new' },
 ]
+
+const CREATE_ITEMS_ADMIN = [
+  { label: 'Add Lead', page: 'leads', action: 'new' },
+  { label: 'Add Client', page: 'clients', action: 'new' },
+  { label: 'Add Employee', page: 'employees', action: 'new' },
+  { label: 'Add Project', page: 'projects', action: 'new' },
+  { label: 'Add Task', page: 'tasks', action: 'new' },
+  { label: 'Add Invoice', page: 'invoices', action: 'new' },
+  { label: 'Record Payment', page: 'payments', action: 'new' },
+  { label: 'Add Revenue', page: 'revenue', action: 'new' },
+  { label: 'Add Expense', page: 'expenses', action: 'new' },
+  { label: 'Add Common To-Do', page: 'todos', action: 'new' },
+]
+
+const CREATE_ITEMS_PARTNER = [
+  { label: 'Add Task', page: 'tasks', action: 'new' },
+  { label: 'Add Invoice', page: 'invoices', action: 'new' },
+  { label: 'Record Payment', page: 'payments', action: 'new' },
+  { label: 'Add Revenue', page: 'revenue', action: 'new' },
+  { label: 'Add Expense', page: 'expenses', action: 'new' },
+]
+
+const CREATE_ITEMS_TEAM_LEAD = [
+  { label: 'Add Task', page: 'tasks', action: 'new' },
+  { label: 'Add Project', page: 'projects', action: 'new' },
+]
+
+const CREATE_ITEMS_EMPLOYEE = [
+  { label: 'Add Task', page: 'tasks', action: 'new' },
+]
+
+function getCreateItems(role) {
+  const r = role ? role.trim().toLowerCase() : 'employee'
+  switch (r) {
+    case 'super-admin':
+    case 'admin':
+      return CREATE_ITEMS_ADMIN
+    case 'partner':
+      return CREATE_ITEMS_PARTNER
+    case 'team-lead':
+      return CREATE_ITEMS_TEAM_LEAD
+    case 'employee':
+    default:
+      return CREATE_ITEMS_EMPLOYEE
+  }
+}
 
 export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreate }) {
   const { user } = useAuth()
@@ -29,14 +75,16 @@ export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreat
 
   const unread = notifications.filter(n => !n.read).length
 
-  useEffect(() => {
+  const useEffectMount = () => {
     const close = e => {
       if (plusRef.current && !plusRef.current.contains(e.target)) setPlusOpen(false)
       if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false)
     }
     document.addEventListener('mousedown', close)
     return () => document.removeEventListener('mousedown', close)
-  }, [])
+  }
+
+  useEffect(useEffectMount, [])
 
   const markAllRead = () => setNotifications(ns => ns.map(n => ({ ...n, read: true })))
 
@@ -49,9 +97,11 @@ export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreat
     { label: 'Invoices', href: 'invoices', icon: <FileText /> },
   ]
 
+  const createItems = getCreateItems(user?.role)
+
   return (
-    <div className="flex items-center justify-between px-6 py-3 gap-4 flex-wrap"
-      style={{ background: dark ? '#1A1A1A' : '#FFFFFF', borderBottom: `1px solid ${dark ? '#2A2A2A' : '#E3E3E3'}`, minHeight: 60, color: dark ? '#F5F7FA' : '#1F1F1F' }}>
+    <div className="flex items-center justify-between px-6 py-3 gap-2 flex-wrap"
+      style={{ background: dark ? '#1A1A1A' : '#FFFFFF', borderBottom: `1px solid ${dark ? '#2A2A2A' : '#E3E3E3'}`, minHeight: 60, color: dark ? '#F5F7FA' : '#1F1F1F' }},
 
       {/* Pill navigation */}
       <div className="hidden lg:flex min-w-0 flex-1" style={{ maxWidth: 760 }}>
@@ -108,7 +158,7 @@ export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreat
           </button>
           {plusOpen && (
             <div className="card" style={{ position: 'absolute', right: 0, top: '110%', minWidth: 190, zIndex: 100, padding: '6px 0', boxShadow: '0 8px 30px rgba(0,0,0,0.12)' }}>
-              {CREATE_ITEMS.map(item => (
+              {createItems.map(item => (
                 <button key={item.label} onClick={() => { onQuickCreate(item); setPlusOpen(false) }}
                   style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 16px', fontSize: 13, color: dark ? '#F5F7FA' : '#333', background: 'none', border: 'none', cursor: 'pointer' }}
                   onMouseEnter={e => e.target.style.background = dark ? '#1F272E' : '#F3F3F1'}

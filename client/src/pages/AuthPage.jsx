@@ -4,12 +4,11 @@ import { useAuth } from '../context/AuthContext'
 import './AuthPage.css'
 
 export default function AuthPage({ initialMode = 'login', onBack }) {
-  const { login, register } = useAuth()
+  const { login } = useAuth()
   const [mode, setMode] = useState(initialMode)
   const [form, setForm] = useState({
-    name: '',
-    email: initialMode === 'login' ? 'admin@arrise.com' : '',
-    password: initialMode === 'login' ? 'Admin@123' : '',
+    email: '',
+    password: '',
   })
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -42,8 +41,7 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
 
     setLoading(true)
     try {
-      if (mode === 'login') await login(form.email, form.password)
-      else await register(form.name, form.email, form.password)
+      await login(form.email, form.password)
     } catch (err) {
       showMsg(err.message)
     } finally {
@@ -76,12 +74,10 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
         </div>
 
         <h1 className="auth-heading">
-          {mode === 'login' ? <>Welcome <span>back.</span></> : <>Create your <span>workspace.</span></>}
+          Welcome <span>back.</span>
         </h1>
         <p className="auth-subtitle">
-          {mode === 'login'
-            ? 'Sign in to manage your projects, tasks, and team.'
-            : 'Start organizing your work and moving your business forward.'}
+          Sign in to your workspace and continue where you left off.
         </p>
 
         <div className="auth-card">
@@ -92,13 +88,6 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
           )}
 
           <form className="auth-form" onSubmit={submit}>
-            {mode === 'register' && (
-              <div>
-                <label className="auth-label">Full Name</label>
-                <input className="auth-input" placeholder="Enter your full name" value={form.name} onChange={f('name')} required />
-              </div>
-            )}
-
             <div>
               <label className="auth-label">Email</label>
               <input
@@ -116,7 +105,9 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
               <div className="auth-password-label">
                 <label className="auth-label">Password</label>
                 {mode === 'login' && (
-                  <button type="button" className="auth-forgot" onClick={handleForgot}>Forgot password?</button>
+                  <button type="button" className="auth-forgot" onClick={handleForgot}>
+                    Forgot password?
+                  </button>
                 )}
               </div>
               <div className="auth-input-wrap">
@@ -129,41 +120,36 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
                   required
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 />
-                <button type="button" className="auth-show-password" onClick={() => setShowPassword(v => !v)}>
+                <button
+                  type="button"
+                  className="auth-show-password"
+                  onClick={() => setShowPassword(v => !v)}
+                >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
             </div>
 
             <button type="submit" className="auth-submit" disabled={loading}>
-              {loading
-                ? (mode === 'login' ? 'Signing in...' : 'Creating...')
-                : mode === 'login' ? 'Sign In' : 'Create account'}
+              {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
 
-          {mode === 'login' && (
-            <>
-              <div className="auth-demo-divider">Demo accounts</div>
-              <div className="auth-demo-list">
-                <div className="auth-demo-account">Admin: admin@arrise.com / Admin@123</div>
-                <div className="auth-demo-account">Employee: employee@arrise.com / Employee@123</div>
-              </div>
-            </>
-          )}
+          <p className="auth-switch">
+            {mode === 'login' ? 'Need a workspace account? ' : 'Already have an account? '}
+            <button
+              type="button"
+              onClick={() => {
+                clearMsg()
+                setMode(mode === 'login' ? 'register' : 'login')
+                setShowPassword(false)
+              }}
+            >
+              {mode === 'login' ? 'Create one' : 'Sign in'}
+            </button>
+          </p>
         </div>
-
-        <p className="auth-switch">
-          {mode === 'login' ? 'Need a workspace account? ' : 'Already have an account? '}
-          <button
-            type="button"
-            onClick={() => { clearMsg(); setMode(mode === 'login' ? 'register' : 'login'); setShowPassword(false) }}
-          >
-            {mode === 'login' ? 'Create one' : 'Sign in'}
-          </button>
-        </p>
       </div>
     </div>
   )
 }
-

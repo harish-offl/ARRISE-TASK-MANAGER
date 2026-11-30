@@ -16,7 +16,6 @@ import Sidebar from './components/Sidebar'
 import TopBar from './components/TopBar'
 import Dashboard from './pages/Dashboard'
 import EmployeeDashboard from './pages/EmployeeDashboard'
-import Employees from './pages/Employees'
 import UnauthorizedPage from './pages/UnauthorizedPage'
 import Leads from './pages/Leads'
 import Clients from './pages/Clients'
@@ -27,6 +26,7 @@ import Invoices from './pages/Invoices'
 import Payments from './pages/Payments'
 import Revenue from './pages/Revenue'
 import Expenses from './pages/Expenses'
+import Employees from './pages/Employees'
 import Reports from './pages/Reports'
 import CalendarView from './pages/CalendarView'
 import Documents from './pages/Documents'
@@ -43,7 +43,137 @@ const PAGES = {
   calendar: CalendarView, documents: Documents, team: Team, settings: Settings
 }
 
-const EMPLOYEE_ALLOWED = ['employee-dashboard', 'tasks', 'todos', 'calendar', 'documents', 'settings']
+// Role-to-dashboard mapping
+const ROLE_DASHBOARD = {
+  'super-admin': 'dashboard',
+  admin: 'dashboard',
+  partner: 'dashboard',
+  'team-lead': 'employee-dashboard',
+  employee: 'employee-dashboard'
+}
+
+// Pages allowed for non-admin roles
+const EMPLOYEE_ONLY = ['employee-dashboard', 'tasks', 'todos', 'calendar', 'documents', 'settings']
+
+// Sidebar navigation per role
+const ALL_NAV = [
+  { id: 'dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
+  { id: 'leads',      icon: Users,           label: 'Leads' },
+  { id: 'clients',    icon: UserCheck,       label: 'Clients' },
+  { id: 'employees',  icon: UserCheck,       label: 'Employees' },
+  { id: 'projects',   icon: FolderOpen,      label: 'Projects' },
+  { id: 'tasks',      icon: CheckSquare,     label: 'Tasks' },
+  { id: 'todos',      icon: ListTodo,        label: 'Common To-Do' },
+  { id: 'invoices',   icon: FileText,        label: 'Invoices' },
+  { id: 'payments',   icon: CreditCard,      label: 'Payments' },
+  { id: 'revenue',    icon: TrendingUp,      label: 'Revenue' },
+  { id: 'expenses',   icon: Receipt,         label: 'Expenses' },
+  { id: 'reports',    icon: BarChart2,       label: 'Reports' },
+  { id: 'calendar',   icon: Calendar,        label: 'Calendar' },
+  { id: 'documents',  icon: FileArchive,     label: 'Documents' },
+  { id: 'settings',   icon: Settings,        label: 'Settings' },
+]
+
+const PARTNER_NAV = [
+  { id: 'employee-dashboard', icon: LayoutDashboard, label: 'My Workspace' },
+  { id: 'tasks', icon: CheckSquare, label: 'My Tasks' },
+  { id: 'todos', icon: ListTodo, label: 'My To-Dos' },
+  { id: 'calendar', icon: Calendar, label: 'Calendar' },
+  { id: 'settings', icon: Settings, label: 'Settings' },
+]
+
+const TEAM_LEAD_NAV = [
+  { id: 'dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
+  { id: 'tasks',      icon: CheckSquare,     label: 'My Tasks' },
+  { id: 'todos',      icon: ListTodo,        label: 'To-Dos' },
+  { id: 'calendar',   icon: Calendar,        label: 'Calendar' },
+  { id: 'reports',    icon: BarChart2,       label: 'Team Reports' },
+]
+
+const EMPLOYEE_NAV = [
+  { id: 'employee-dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { id: 'tasks', icon: CheckSquare, label: 'My Tasks' },
+  { id: 'todos', icon: ListTodo, label: 'To-Dos' },
+  { id: 'calendar', icon: Calendar, label: 'Calendar' },
+  { id: 'documents', icon: FileArchive, label: 'Documents' },
+  { id: 'settings', icon: Settings, label: 'Settings' },
+]
+
+// Quick create items per role
+const CREATE_ITEMS_ADMIN = [
+  { label: 'Add Lead', page: 'leads', action: 'new' },
+  { label: 'Add Client', page: 'clients', action: 'new' },
+  { label: 'Add Employee', page: 'employees', action: 'new' },
+  { label: 'Add Project', page: 'projects', action: 'new' },
+  { label: 'Add Task', page: 'tasks', action: 'new' },
+  { label: 'Add Invoice', page: 'invoices', action: 'new' },
+  { label: 'Record Payment', page: 'payments', action: 'new' },
+  { label: 'Add Revenue', page: 'revenue', action: 'new' },
+  { label: 'Add Expense', page: 'expenses', action: 'new' },
+  { label: 'Add Common To-Do', page: 'todos', action: 'new' },
+]
+
+const CREATE_ITEMS_PARTNER = [
+  { label: 'Add Task', page: 'tasks', action: 'new' },
+  { label: 'Add Invoice', page: 'invoices', action: 'new' },
+  { label: 'Record Payment', page: 'payments', action: 'new' },
+  { label: 'Add Revenue', page: 'revenue', action: 'new' },
+  { label: 'Add Expense', page: 'expenses', action: 'new' },
+]
+
+const CREATE_ITEMS_TEAM_LEAD = [
+  { label: 'Add Task', page: 'tasks', action: 'new' },
+  { label: 'Add Project', page: 'projects', action: 'new' },
+]
+
+const CREATE_ITEMS_EMPLOYEE = [
+  { label: 'Add Task', page: 'tasks', action: 'new' },
+]
+
+function getNavForRole(role) {
+  const r = role ? role.trim().toLowerCase() : 'employee'
+  switch (r) {
+    case 'super-admin':
+    case 'admin':
+      return ALL_NAV
+    case 'partner':
+      return PARTNER_NAV
+    case 'team-lead':
+      return TEAM_LEAD_NAV
+    case 'employee':
+    default:
+      return EMPLOYEE_NAV
+  }
+}
+
+function getCreateItems(role) {
+  const r = role ? role.trim().toLowerCase() : 'employee'
+  switch (r) {
+    case 'super-admin':
+    case 'admin':
+      return CREATE_ITEMS_ADMIN
+    case 'partner':
+      return CREATE_ITEMS_PARTNER
+    case 'team-lead':
+      return CREATE_ITEMS_TEAM_LEAD
+    case 'employee':
+    default:
+      return CREATE_ITEMS_EMPLOYEE
+  }
+}
+
+function getPageForRole(role) {
+  if (!role) return 'employee-dashboard'
+  const r = String(role).trim().toLowerCase()
+  return ROLE_DASHBOARD[r] || 'employee-dashboard'
+}
+
+function isPageAllowed(role, page) {
+  if (role === 'employee' || role === 'team-lead' || role === 'partner') {
+    return EMPLOYEE_ONLY.includes(page)
+  }
+  return true
+}
 
 function AppInner() {
   const { user, loading } = useAuth()
@@ -56,10 +186,8 @@ function AppInner() {
   })
 
   useEffect(() => {
-    if (user?.role === 'employee') {
-      setPage('employee-dashboard')
-    } else if (user?.role === 'admin') {
-      setPage('dashboard')
+    if (user) {
+      setPage(getPageForRole(user.role))
     }
   }, [user])
 
@@ -93,10 +221,22 @@ function AppInner() {
     )
   }
 
-  const isEmployee = user.role === 'employee'
-  const pageAllowed = isEmployee ? EMPLOYEE_ALLOWED.includes(page) : true
+  const pageAllowed = isPageAllowed(user.role, page)
   const Page = PAGES[page] || Dashboard
   const sideW = collapsed ? 60 : 220
+
+  // Determine sidebar navigation based on role
+  const role = user?.role ? user.role.trim().toLowerCase() : 'employee'
+  const NAV = getNavForRole(role)
+  const createItems = getCreateItems(role)
+  const roleLabels = {
+    'super-admin': 'Super Admin',
+    admin: 'Admin',
+    partner: 'Partner',
+    'team-lead': 'Team Lead',
+    employee: 'Employee',
+  }
+  const roleLabel = roleLabels[role] || 'Employee'
 
   return (
     <div style={{
@@ -115,13 +255,13 @@ function AppInner() {
             <motion.div key={page}
               initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-6 }}
               transition={{ duration:0.16 }}>
-              {!pageAllowed
-                ? <UnauthorizedPage onBack={() => setPage(isEmployee ? 'employee-dashboard' : 'dashboard')} />
-                : page === 'settings'
-                  ? <Page dark={dark} onToggleDark={()=>setDark(d=>!d)} />
-                  : page === 'dashboard' || page === 'employee-dashboard'
+                {pageAllowed
+                  ? page === 'settings'
+                    ? <Settings dark={dark} onToggleDark={()=>setDark(d=>!d)} />
+                    : page === 'dashboard' || page === 'employee-dashboard'
                       ? <Page onNav={setPage} dark={dark} />
-                    : <Page />}
+                      : <Page />
+                  : <UnauthorizedPage onBack={() => setPage(getPageForRole(user.role))} />}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -133,13 +273,13 @@ function AppInner() {
             <motion.div key={page}
               initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0 }}
               transition={{ duration:0.16 }}>
-              {!pageAllowed
-                ? <UnauthorizedPage onBack={() => setPage(isEmployee ? 'employee-dashboard' : 'dashboard')} />
-                : page === 'settings'
-                  ? <Page dark={dark} onToggleDark={()=>setDark(d=>!d)} />
-                  : page === 'dashboard' || page === 'employee-dashboard'
-                    ? <Page onNav={setPage} dark={dark} />
-                    : <Page />}
+                {pageAllowed
+                  ? page === 'settings'
+                    ? <Settings dark={dark} onToggleDark={()=>setDark(d=>!d)} />
+                    : page === 'dashboard' || page === 'employee-dashboard'
+                      ? <Page onNav={setPage} dark={dark} />
+                      : <Page />
+                  : <UnauthorizedPage onBack={() => setPage(getPageForRole(user.role))} />}
             </motion.div>
           </AnimatePresence>
         </div>
