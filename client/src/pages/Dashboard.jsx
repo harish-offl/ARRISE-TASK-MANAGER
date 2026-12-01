@@ -11,14 +11,13 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts'
 
-const PIE_COLORS = ['#2E8B57', '#D89B2B', '#4D7CFE', '#D9534F']
+const PIE_COLORS = ['var(--success)', 'var(--warning)', 'var(--info)', 'var(--danger)']
 
 export default function Dashboard({ onNav }) {
   const { leads, tasks, invoices, revenue, expenses, todos, projects } = useApp()
-  const isDark = typeof document !== 'undefined' ? document.body.classList.contains('dark') : true
-  const textPrimary = isDark ? '#fff' : '#111827'
-  const textMuted = isDark ? '#888' : '#4B5563'
-  const textSoft = isDark ? '#E8E8E8' : '#1F2937'
+  const textPrimary = 'var(--text-primary)'
+  const textMuted = 'var(--text-muted)'
+  const textSoft = 'var(--text-secondary)'
 
   const now = new Date()
   const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
@@ -96,7 +95,7 @@ export default function Dashboard({ onNav }) {
   ].filter(d => d.value > 0)
 
   const recentTodos = todos.filter(t => t.status !== 'Completed').slice(0, 5)
-  const priorityColor = (p) => ({ 'Urgent': '#D9534F', 'High': '#D89B2B', 'Medium': '#4D7CFE', 'Low': '#2E8B57' }[p] || '#AAA')
+  const priorityColor = (p) => ({ 'Urgent': 'var(--danger)', 'High': 'var(--warning)', 'Medium': 'var(--info)', 'Low': 'var(--success)' }[p] || 'var(--text-muted)')
 
   const isEmpty = leads.length === 0 && tasks.length === 0 && invoices.length === 0
 
@@ -111,10 +110,10 @@ export default function Dashboard({ onNav }) {
 
         {/* Welcome banner */}
         <div className="card-dark" style={{ padding: '32px 36px', borderRadius: 14, textAlign: 'center' }}>
-          <p style={{ fontSize: 28, fontWeight: 800, color: '#fff', letterSpacing: -0.5, marginBottom: 8 }}>
+          <p style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.5, marginBottom: 8 }}>
             Welcome to Arrise Business Tracker 👋
           </p>
-          <p style={{ fontSize: 14, color: '#888', maxWidth: 480, margin: '0 auto 28px' }}>
+          <p style={{ fontSize: 14, color: 'var(--text-muted)', maxWidth: 480, margin: '0 auto 28px' }}>
             Your dashboard is empty. Start adding your real data — leads, clients, invoices, tasks, expenses — and everything will appear here automatically.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
@@ -126,7 +125,7 @@ export default function Dashboard({ onNav }) {
               ['Add Task', 'tasks'],
             ].map(([label, page]) => (
               <button key={page} onClick={() => onNav && onNav(page)}
-                style={{ background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(17,24,39,0.04)', color: textPrimary, border: `1px solid ${isDark ? 'rgba(255,255,255,0.15)' : 'rgba(17,24,39,0.12)'}`, padding: '9px 18px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+                style={{ background: 'var(--soft-surface)', color: textPrimary, border: '1px solid var(--border)', padding: '9px 18px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Plus size={13} /> {label}
               </button>
             ))}
@@ -136,12 +135,12 @@ export default function Dashboard({ onNav }) {
         {/* Quick start guide */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 14 }}>
           {[
-            { step: '1', title: 'Add your team', desc: 'Go to Team → Add Member. Add yourself and your team so you can assign tasks and leads.', page: 'team', color: '#4D7CFE' },
-            { step: '2', title: 'Set up business details', desc: 'Go to Settings → Business. Enter your name, address, GST, UPI — auto-fills every invoice.', page: 'settings', color: '#2E8B57' },
-            { step: '3', title: 'Add your leads', desc: 'Go to Leads → Add Lead. Enter each lead with contact details, service, and priority.', page: 'leads', color: '#D89B2B' },
-            { step: '4', title: 'Add clients', desc: 'Go to Clients → Add Client. Add active clients or convert leads from the Leads page.', page: 'clients', color: '#1F1F1F' },
-            { step: '5', title: 'Create invoices', desc: 'Go to Invoices → Create Invoice. Add services, amounts, and track payment status.', page: 'invoices', color: '#D9534F' },
-            { step: '6', title: 'Track expenses', desc: 'Go to Expenses → Add Expense. Log every business expense with category and amount.', page: 'expenses', color: '#777' },
+            { step: '1', title: 'Add your team', desc: 'Go to Team → Add Member. Add yourself and your team so you can assign tasks and leads.', page: 'team', color: 'var(--info)' },
+            { step: '2', title: 'Set up business details', desc: 'Go to Settings → Business. Enter your name, address, GST, UPI — auto-fills every invoice.', page: 'settings', color: 'var(--success)' },
+            { step: '3', title: 'Add your leads', desc: 'Go to Leads → Add Lead. Enter each lead with contact details, service, and priority.', page: 'leads', color: 'var(--warning)' },
+            { step: '4', title: 'Add clients', desc: 'Go to Clients → Add Client. Add active clients or convert leads from the Leads page.', page: 'clients', color: 'var(--text-primary)' },
+            { step: '5', title: 'Create invoices', desc: 'Go to Invoices → Create Invoice. Add services, amounts, and track payment status.', page: 'invoices', color: 'var(--danger)' },
+            { step: '6', title: 'Track expenses', desc: 'Go to Expenses → Add Expense. Log every business expense with category and amount.', page: 'expenses', color: 'var(--text-muted)' },
           ].map(s => (
             <button key={s.step} onClick={() => onNav && onNav(s.page)}
               className="card card-hover" style={{ padding: '18px 20px', textAlign: 'left', border: 'none', cursor: 'pointer', width: '100%' }}>
@@ -164,13 +163,13 @@ export default function Dashboard({ onNav }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Financial Hero */}
-      <div className="card-dark" style={{ padding: '24px 28px', borderRadius: 14, background: isDark ? 'rgba(23,27,31,0.95)' : 'rgba(255,255,255,0.7)' }}>
+      <div className="card-dark" style={{ padding: '24px 28px', borderRadius: 14, background: 'var(--surface-secondary)' }}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p style={{ fontSize: 12, color: textMuted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>
               Net Profit — {now.toLocaleString('default', { month: 'long', year: 'numeric' })}
             </p>
-            <p style={{ fontSize: 36, fontWeight: 700, letterSpacing: -1, color: netProfit >= 0 ? '#2E8B57' : '#D9534F' }}>
+            <p style={{ fontSize: 36, fontWeight: 700, letterSpacing: -1, color: netProfit >= 0 ? 'var(--success)' : 'var(--danger)' }}>
               {formatINR(netProfit)}
             </p>
             <p style={{ fontSize: 13, color: textMuted, marginTop: 6 }}>
@@ -183,7 +182,7 @@ export default function Dashboard({ onNav }) {
             <p style={{ fontSize: 12, color: textMuted, marginBottom: 4 }}>Profit Margin</p>
             <p style={{ fontSize: 28, fontWeight: 700, color: textSoft }}>{profitMargin}%</p>
             {lastMonthRev > 0 && (
-              <p style={{ fontSize: 12, color: monthRev >= lastMonthRev ? '#2E8B57' : '#D9534F', marginTop: 4 }}>
+              <p style={{ fontSize: 12, color: monthRev >= lastMonthRev ? 'var(--success)' : 'var(--danger)', marginTop: 4 }}>
                 {monthRev >= lastMonthRev ? '▲' : '▼'} vs last month
               </p>
             )}
@@ -191,12 +190,12 @@ export default function Dashboard({ onNav }) {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">
           {[
-            { label: 'Total Invoiced', val: formatINR(totalInvoiced), color: '#E8E8E8' },
-            { label: 'Payments Received', val: formatINR(totalReceived), color: '#2E8B57' },
-            { label: 'Pending', val: formatINR(totalPending), color: '#D89B2B' },
-            { label: 'Overdue', val: formatINR(totalOverdue), color: totalOverdue > 0 ? '#D9534F' : '#555' },
+            { label: 'Total Invoiced', val: formatINR(totalInvoiced), color: 'var(--text-secondary)' },
+            { label: 'Payments Received', val: formatINR(totalReceived), color: 'var(--success)' },
+            { label: 'Pending', val: formatINR(totalPending), color: 'var(--warning)' },
+            { label: 'Overdue', val: formatINR(totalOverdue), color: totalOverdue > 0 ? 'var(--danger)' : 'var(--text-muted)' },
           ].map(s => (
-            <div key={s.label} style={{ background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(17,24,39,0.03)', borderRadius: 8, padding: '12px 14px' }}>
+            <div key={s.label} style={{ background: 'var(--soft-surface)', borderRadius: 8, padding: '12px 14px' }}>
               <p style={{ fontSize: 11, color: textMuted, marginBottom: 4 }}>{s.label}</p>
               <p style={{ fontSize: 16, fontWeight: 700, color: s.color }}>{s.val}</p>
             </div>
@@ -206,16 +205,16 @@ export default function Dashboard({ onNav }) {
 
       {/* Summary stat cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <SummaryCard icon={Users} label="Total Leads" value={leadStats.total} sub={`${leadStats.convRate}% converted`} color="#4D7CFE" />
-        <SummaryCard icon={Target} label="Follow-ups Due" value={leadStats.followup} sub="Require action" color="#D89B2B" />
-        <SummaryCard icon={CheckSquare} label="Active Tasks" value={taskStats.inprog + taskStats.todo} sub={`${taskStats.done} completed`} color="#2E8B57" />
-        <SummaryCard icon={AlertCircle} label="Overdue Tasks" value={taskStats.overdue} sub="Need attention" color={taskStats.overdue > 0 ? '#D9534F' : '#AAA'} />
-        <SummaryCard icon={Users} label="WhatsApp Sent" value={leads.filter(l => l.whatsappSent).length} sub="Contacted leads" color="#DCABEC" />
+        <SummaryCard icon={Users} label="Total Leads" value={leadStats.total} sub={`${leadStats.convRate}% converted`} color="var(--info)" />
+        <SummaryCard icon={Target} label="Follow-ups Due" value={leadStats.followup} sub="Require action" color="var(--warning)" />
+        <SummaryCard icon={CheckSquare} label="Active Tasks" value={taskStats.inprog + taskStats.todo} sub={`${taskStats.done} completed`} color="var(--success)" />
+        <SummaryCard icon={AlertCircle} label="Overdue Tasks" value={taskStats.overdue} sub="Need attention" color={taskStats.overdue > 0 ? 'var(--danger)' : 'var(--text-muted)'} />
+        <SummaryCard icon={Users} label="WhatsApp Sent" value={leads.filter(l => l.whatsappSent).length} sub="Contacted leads" color="var(--accent)" />
       </div>
 
       <div className="card" style={{ padding: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <p style={{ fontWeight: 700, fontSize: 18 }}>Employee Overview</p>
+          <p style={{ fontWeight: 700, fontSize: 18 }}>Team Overview</p>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
           {(() => {
@@ -233,7 +232,6 @@ export default function Dashboard({ onNav }) {
               const pending = memberTasks.filter((task) => String(task.status || '').toLowerCase() !== 'completed').length
               return {
                 name: user.name,
-                role: user.role || 'Employee',
                 completed,
                 pending,
                 tasks: memberTasks.length,
@@ -243,7 +241,6 @@ export default function Dashboard({ onNav }) {
             return members.length ? members.map((member) => (
               <div key={member.name} style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: 14 }}>
                 <div style={{ fontWeight: 700 }}>{member.name}</div>
-                <div style={{ fontSize: 12, color: '#667085', marginTop: 2 }}>{member.role}</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginTop: 12 }}>
                   <div><div style={{ fontSize: 11, color: '#667085' }}>Tasks</div><div style={{ fontWeight: 700 }}>{member.tasks}</div></div>
                   <div><div style={{ fontSize: 11, color: '#667085' }}>Complete</div><div style={{ fontWeight: 700 }}>{member.completed}</div></div>
@@ -266,20 +263,20 @@ export default function Dashboard({ onNav }) {
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#1F1F1F" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#1F1F1F" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--brand-primary)" stopOpacity={0.16} />
+                    <stop offset="95%" stopColor="var(--brand-primary)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="eg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#D9534F" stopOpacity={0.12} />
-                    <stop offset="95%" stopColor="#D9534F" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--danger)" stopOpacity={0.12} />
+                    <stop offset="95%" stopColor="var(--danger)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" />
-                <XAxis dataKey="m" tick={{ fontSize: 11, fill: '#AAA' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#AAA' }} axisLine={false} tickLine={false} tickFormatter={v => v >= 1000 ? `₹${(v/1000).toFixed(0)}k` : `₹${v}`} />
-                <Tooltip formatter={v => formatINR(v)} contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #E3E3E3' }} />
-                <Area type="monotone" dataKey="rev" stroke="#1F1F1F" strokeWidth={2} fill="url(#rg)" name="Revenue" />
-                <Area type="monotone" dataKey="exp" stroke="#D9534F" strokeWidth={2} fill="url(#eg)" name="Expenses" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="m" tick={{ fontSize: 11, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} tickFormatter={v => v >= 1000 ? `₹${(v/1000).toFixed(0)}k` : `₹${v}`} />
+                <Tooltip formatter={v => formatINR(v)} contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-elevated)', color: 'var(--text-primary)' }} />
+                <Area type="monotone" dataKey="rev" stroke="var(--brand-primary)" strokeWidth={2} fill="url(#rg)" name="Revenue" />
+                <Area type="monotone" dataKey="exp" stroke="var(--danger)" strokeWidth={2} fill="url(#eg)" name="Expenses" />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
               </AreaChart>
             </ResponsiveContainer>
@@ -297,7 +294,7 @@ export default function Dashboard({ onNav }) {
                 <Pie data={pieData} cx="50%" cy="50%" innerRadius={50} outerRadius={75} dataKey="value" paddingAngle={3}>
                   {pieData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i]} />)}
                 </Pie>
-                <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
+                <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-elevated)', color: 'var(--text-primary)' }} />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
               </PieChart>
             </ResponsiveContainer>
@@ -313,25 +310,25 @@ export default function Dashboard({ onNav }) {
         <div className="card" style={{ padding: 20 }}>
           <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 14 }}>Lead Pipeline</p>
           {leads.length === 0 ? (
-            <p style={{ fontSize: 13, color: '#AAA', textAlign: 'center', padding: '20px 0' }}>No leads yet. <br />Add your first lead →</p>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>No leads yet. <br />Add your first lead →</p>
           ) : (
             <>
               {[
-                { label: 'Total', val: leadStats.total, color: '#1F1F1F' },
-                { label: 'New', val: leadStats.new, color: '#4D7CFE' },
-                { label: 'Follow-Up', val: leadStats.followup, color: '#D89B2B' },
-                { label: 'Interested', val: leadStats.interested, color: '#2E8B57' },
-                { label: 'Converted', val: leadStats.converted, color: '#2E8B57' },
-                { label: 'Lost', val: leadStats.lost, color: '#D9534F' },
+                { label: 'Total', val: leadStats.total, color: 'var(--text-primary)' },
+                { label: 'New', val: leadStats.new, color: 'var(--info)' },
+                { label: 'Follow-Up', val: leadStats.followup, color: 'var(--warning)' },
+                { label: 'Interested', val: leadStats.interested, color: 'var(--success)' },
+                { label: 'Converted', val: leadStats.converted, color: 'var(--success)' },
+                { label: 'Lost', val: leadStats.lost, color: 'var(--danger)' },
               ].map(s => (
                 <div key={s.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                  <span style={{ fontSize: 13, color: '#555' }}>{s.label}</span>
+                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{s.label}</span>
                   <span style={{ fontSize: 13, fontWeight: 700, color: s.color }}>{s.val}</span>
                 </div>
               ))}
-              <div style={{ marginTop: 10, padding: '10px 12px', background: '#F3F3F1', borderRadius: 8 }}>
-                <p style={{ fontSize: 11, color: '#777' }}>Conversion Rate</p>
-                <p style={{ fontSize: 22, fontWeight: 700, color: '#2E8B57' }}>{leadStats.convRate}%</p>
+              <div style={{ marginTop: 10, padding: '10px 12px', background: 'var(--surface-secondary)', borderRadius: 8 }}>
+                <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>Conversion Rate</p>
+                <p style={{ fontSize: 22, fontWeight: 700, color: 'var(--success)' }}>{leadStats.convRate}%</p>
               </div>
             </>
           )}
@@ -341,18 +338,18 @@ export default function Dashboard({ onNav }) {
         <div className="card" style={{ padding: 20 }}>
           <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 14 }}>Task Overview</p>
           {tasks.length === 0 ? (
-            <p style={{ fontSize: 13, color: '#AAA', textAlign: 'center', padding: '20px 0' }}>No tasks yet. <br />Add your first task →</p>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>No tasks yet. <br />Add your first task →</p>
           ) : (
             [
-              { label: 'To-Do', val: taskStats.todo, color: '#777' },
-              { label: 'In Progress', val: taskStats.inprog, color: '#4D7CFE' },
-              { label: 'Under Review', val: taskStats.review, color: '#D89B2B' },
-              { label: 'Completed', val: taskStats.done, color: '#2E8B57' },
-              { label: 'Overdue', val: taskStats.overdue, color: '#D9534F' },
+              { label: 'To-Do', val: taskStats.todo, color: 'var(--text-muted)' },
+              { label: 'In Progress', val: taskStats.inprog, color: 'var(--info)' },
+              { label: 'Under Review', val: taskStats.review, color: 'var(--warning)' },
+              { label: 'Completed', val: taskStats.done, color: 'var(--success)' },
+              { label: 'Overdue', val: taskStats.overdue, color: 'var(--danger)' },
             ].map(s => (
               <div key={s.label} style={{ marginBottom: 12 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                  <span style={{ fontSize: 12, color: '#555' }}>{s.label}</span>
+                  <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{s.label}</span>
                   <span style={{ fontSize: 12, fontWeight: 600, color: s.color }}>{s.val}</span>
                 </div>
                 <div className="prog-bar">
@@ -367,14 +364,14 @@ export default function Dashboard({ onNav }) {
         <div className="card" style={{ padding: 20 }}>
           <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 14 }}>Common To-Do</p>
           {recentTodos.length === 0 ? (
-            <p style={{ fontSize: 13, color: '#AAA', textAlign: 'center', padding: '20px 0' }}>All done! 🎉</p>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0' }}>All done! 🎉</p>
           ) : (
             recentTodos.map(t => (
               <div key={t.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 12 }}>
                 <div style={{ width: 6, height: 6, borderRadius: '50%', background: priorityColor(t.priority), marginTop: 5, flexShrink: 0 }} />
                 <div>
                   <p style={{ fontSize: 13, fontWeight: 500 }}>{t.title}</p>
-                  <p style={{ fontSize: 11, color: '#777' }}>{t.assigned || '—'} · {t.due || 'No date'}</p>
+                  <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t.assigned || '—'} · {t.due || 'No date'}</p>
                 </div>
               </div>
             ))
@@ -389,13 +386,13 @@ function SummaryCard({ icon: Icon, label, value, sub, color }) {
   return (
     <div className="stat-card">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <p style={{ fontSize: 12, color: '#777', fontWeight: 500 }}>{label}</p>
-        <div style={{ width: 32, height: 32, borderRadius: 8, background: `${color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <p style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>{label}</p>
+        <div style={{ width: 32, height: 32, borderRadius: 8, background: `color-mix(in srgb, ${color} 12%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon size={15} style={{ color }} />
         </div>
       </div>
       <p style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.5 }}>{value}</p>
-      <p style={{ fontSize: 12, color: '#777', marginTop: 4 }}>{sub}</p>
+      <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{sub}</p>
     </div>
   )
 }
@@ -403,7 +400,7 @@ function SummaryCard({ icon: Icon, label, value, sub, color }) {
 function EmptyChart({ message }) {
   return (
     <div style={{ height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ fontSize: 13, color: '#AAA', textAlign: 'center' }}>{message}</p>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center' }}>{message}</p>
     </div>
   )
 }

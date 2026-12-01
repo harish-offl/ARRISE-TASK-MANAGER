@@ -169,9 +169,9 @@ export default function Habits() {
                           <Edit3 size={13} />
                         </button>
                         <button onClick={() => deleteHabit(habit._id)}
-                          style={{ color: '#555' }}
-                          onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
-                          onMouseLeave={e => e.currentTarget.style.color = '#555'}>
+                          style={{ color: 'var(--text-secondary)' }}
+                          onMouseEnter={e => e.currentTarget.style.color = 'var(--danger)'}
+                          onMouseLeave={e => e.currentTarget.style.color = 'var(--text-secondary)'}>
                           <Trash2 size={13} />
                         </button>
                       </div>

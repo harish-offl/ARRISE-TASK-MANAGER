@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Save, Building2, User, Bell, Trash2, AlertTriangle } from 'lucide-react'
+import { Save, Building2, User, Bell, Trash2, AlertTriangle, Sun, Moon, Monitor, Check } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import toast from 'react-hot-toast'
@@ -7,7 +7,7 @@ import toast from 'react-hot-toast'
 const EMPTY_BIZ = { name: '', address: '', phone: '', email: '', gst: '', logo: '', bank: '', upi: '' }
 const INV_FORMATS = ['AD-INV-001', 'AD-2026-001', 'INV-JUL-001', 'Custom']
 
-export default function Settings({ dark, onToggleDark }) {
+export default function Settings({ themePreference, onThemeChange }) {
   const { user, updateUser } = useAuth()
   const { resetAllData } = useApp()
   const [tab, setTab] = useState('business')
@@ -57,19 +57,20 @@ export default function Settings({ dark, onToggleDark }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div>
-        <h1 className="page-title">Settings</h1>
-        <p className="page-sub">Configure your business and preferences</p>
+        <h1 className="page-title">{tab === 'appearance' ? 'Appearance' : 'Settings'}</h1>
+        <p className="page-sub">{tab === 'appearance' ? 'Customize how your workspace looks.' : 'Configure your business and preferences'}</p>
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid #E3E3E3', overflowX: 'auto' }}>
+      <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid var(--border)', overflowX: 'auto' }}>
         {TABS.map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)}
             style={{
               padding: '9px 18px', fontSize: 13, fontWeight: tab === id ? 600 : 400,
-              color: tab === id ? '#1F1F1F' : '#777',
-              borderBottom: tab === id ? '2px solid #1F1F1F' : '2px solid transparent',
-              background: 'none', border: 'none', cursor: 'pointer',
+              color: tab === id ? 'var(--text-primary)' : 'var(--text-muted)',
+              borderTop: 0, borderLeft: 0, borderRight: 0,
+              borderBottom: tab === id ? '2px solid var(--primary)' : '2px solid transparent',
+              background: 'none', cursor: 'pointer',
               marginBottom: -1, whiteSpace: 'nowrap'
             }}>
             {label}
@@ -183,20 +184,52 @@ export default function Settings({ dark, onToggleDark }) {
 
       {/* ── Appearance ── */}
       {tab === 'appearance' && (
-        <div className="card" style={{ padding: 24, maxWidth: 460 }}>
-          <p style={{ fontWeight: 700, fontSize: 15, marginBottom: 20 }}>Appearance</p>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 0', borderBottom: '1px solid #F0F0F0' }}>
-            <div>
-              <p style={{ fontWeight: 600, fontSize: 14 }}>Dark Mode</p>
-              <p style={{ fontSize: 12, color: '#777' }}>Toggle between light and dark theme</p>
+        <div className="appearance-settings">
+          <div className="card appearance-panel">
+            <div className="appearance-heading">
+              <div>
+                <h2>Choose your theme</h2>
+                <p>Your choice is saved to your account on this device.</p>
+              </div>
+              <span className="appearance-current">{themePreference === 'system' ? 'System' : themePreference === 'dark' ? 'Dark' : 'Light'}</span>
             </div>
-            <button onClick={onToggleDark} className="btn btn-primary btn-sm">
-              {dark ? '☀️ Light Mode' : '🌙 Dark Mode'}
-            </button>
-          </div>
-          <div style={{ padding: '14px 0' }}>
-            <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>Theme</p>
-            <p style={{ fontSize: 12, color: '#777' }}>Premium Monochrome — Black, White & Grey with status colors</p>
+            <div className="appearance-options" role="group" aria-label="Theme preference">
+              {[
+                { id: 'light', label: 'Light', description: 'Warm surfaces and crisp cards', Icon: Sun },
+                { id: 'dark', label: 'Dark', description: 'Comfortable low-light workspace', Icon: Moon },
+                { id: 'system', label: 'System Default', description: 'Follow your device preference', Icon: Monitor },
+              ].map(({ id, label, description, Icon }) => (
+                <button
+                  type="button"
+                  key={id}
+                  className={`appearance-choice ${themePreference === id ? 'selected' : ''}`}
+                  onClick={() => onThemeChange(id)}
+                  aria-pressed={themePreference === id}
+                >
+                  <div className="appearance-choice-heading">
+                    <span className="appearance-choice-icon"><Icon size={16} aria-hidden="true" /></span>
+                    <span>{label}</span>
+                    {themePreference === id && <Check size={16} className="appearance-check" aria-label="Selected" />}
+                  </div>
+                  <p>{description}</p>
+                  {id !== 'system' ? (
+                    <div className={`theme-preview theme-preview-${id}`} aria-hidden="true">
+                      <div className="theme-preview-nav"><span /><i /><i /><i /></div>
+                      <div className="theme-preview-content">
+                        <div className="theme-preview-card"><b /><em /><em /></div>
+                        <div className="theme-preview-card"><b /><em /><em /></div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="theme-preview theme-preview-system" aria-hidden="true">
+                      <span className="theme-preview-half-light" />
+                      <span className="theme-preview-half-dark" />
+                      <Monitor size={19} />
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}

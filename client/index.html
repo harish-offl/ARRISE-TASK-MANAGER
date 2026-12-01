@@ -10,6 +10,31 @@
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
   <body>
+    <script>
+      (() => {
+        try {
+          const session = JSON.parse(localStorage.getItem('arrise_auth') || 'null')
+          const user = session && session.user
+          const key = user && (user.id || user.email)
+          let preference = key && localStorage.getItem(`arrise_theme_${encodeURIComponent(key)}`)
+          if (!preference && key) {
+            const legacyTheme = localStorage.getItem('arrise_theme')
+            preference = legacyTheme === 'dark' || legacyTheme === 'light' ? legacyTheme : null
+            if (preference) {
+              localStorage.setItem(`arrise_theme_${encodeURIComponent(key)}`, preference)
+              localStorage.removeItem('arrise_theme')
+            }
+          }
+          const dark = preference === 'dark' ||
+            (preference !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+          document.documentElement.classList.toggle('dark', dark)
+          document.body.classList.toggle('dark', dark)
+        } catch {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -33,7 +33,7 @@ async function ensureSeedUsers() {
   if (!users[adminEmail]) {
     users[adminEmail] = {
       id: 'admin-1',
-      name: 'Arrise Admin',
+      name: 'Arrise User',
       email: adminEmail,
       role: 'admin',
       status: 'active',
@@ -47,7 +47,7 @@ async function ensureSeedUsers() {
   if (!users[employeeEmail]) {
     users[employeeEmail] = {
       id: 'employee-1',
-      name: 'Annamalai Employee',
+      name: 'Annamalai',
       email: employeeEmail,
       role: 'employee',
       status: 'active',
@@ -56,6 +56,13 @@ async function ensureSeedUsers() {
       phone: '+91 91234 56789',
       createdAt: Date.now(),
     }
+  }
+
+  if (users[adminEmail]?.id === 'admin-1' && users[adminEmail].name === 'Arrise Admin') {
+    users[adminEmail].name = 'Arrise User'
+  }
+  if (users[employeeEmail]?.id === 'employee-1' && users[employeeEmail].name === 'Annamalai Employee') {
+    users[employeeEmail].name = 'Annamalai'
   }
 
   saveUsers(users)
@@ -105,15 +112,19 @@ export function AuthProvider({ children }) {
   const register = async (name, email, password) => {
     const users = getUsers()
     const key = (email || '').trim().toLowerCase()
+    const displayName = (name || '').trim()
+    if (!displayName) throw new Error('Please enter your name.')
     if (!key) throw new Error('Please enter your email.')
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(key)) throw new Error('Please enter a valid email address.')
     if (users[key]) throw new Error('An account already exists for this email.')
-    if (password.length < 6) throw new Error('Password must be at least 6 characters long.')
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(password || '')) {
+      throw new Error('Use at least 8 characters with uppercase and lowercase letters, a number, and a symbol.')
+    }
 
     const hash = await hashPassword(password)
     users[key] = {
       id: `user-${Date.now()}`,
-      name: name || 'New User',
+      name: displayName,
       email: key,
       role: 'employee',
       status: 'active',

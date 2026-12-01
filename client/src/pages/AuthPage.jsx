@@ -4,11 +4,13 @@ import { useAuth } from '../context/AuthContext'
 import './AuthPage.css'
 
 export default function AuthPage({ initialMode = 'login', onBack }) {
-  const { login } = useAuth()
+  const { login, register } = useAuth()
   const [mode, setMode] = useState(initialMode)
   const [form, setForm] = useState({
+    name: '',
     email: '',
     password: '',
+    confirmPassword: '',
   })
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -19,6 +21,10 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
   const clearMsg = () => setMsg(null)
 
   const validateForm = () => {
+    if (mode === 'register' && !form.name.trim()) {
+      showMsg('Please enter your name.')
+      return false
+    }
     if (!form.email.trim()) {
       showMsg('Please enter your email.')
       return false
@@ -31,6 +37,17 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
       showMsg('Please enter your password.')
       return false
     }
+    if (mode === 'register') {
+      const strongPassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
+      if (!strongPassword.test(form.password)) {
+        showMsg('Use at least 8 characters with uppercase and lowercase letters, a number, and a symbol.')
+        return false
+      }
+      if (form.password !== form.confirmPassword) {
+        showMsg('Your passwords do not match.')
+        return false
+      }
+    }
     return true
   }
 
@@ -41,7 +58,11 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
 
     setLoading(true)
     try {
-      await login(form.email, form.password)
+      if (mode === 'register') {
+        await register(form.name, form.email, form.password)
+      } else {
+        await login(form.email, form.password)
+      }
     } catch (err) {
       showMsg(err.message)
     } finally {
@@ -74,23 +95,74 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
         </div>
 
         <h1 className="auth-heading">
-          Welcome <span>back.</span>
+          {mode === 'login' ? <>Welcome <span>back.</span></> : <>Create your <span>account.</span></>}
         </h1>
         <p className="auth-subtitle">
-          Sign in to your workspace and continue where you left off.
+          {mode === 'login'
+            ? 'Sign in to your workspace and continue where you left off.'
+            : 'Set up your account to start organizing your workspace.'}
         </p>
 
         <div className="auth-card">
+          <div className="auth-mode-switch" role="tablist" aria-label="Account access">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
+              className={mode === 'login' ? 'auth-mode-active' : ''}
+              onClick={() => {
+                clearMsg()
+                setMode('login')
+                setShowPassword(false)
+              }}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'register'}
+              className={mode === 'register' ? 'auth-mode-active' : ''}
+              onClick={() => {
+                clearMsg()
+                setMode('register')
+                setShowPassword(false)
+              }}
+            >
+              Create account
+            </button>
+          </div>
+
           {msg && (
-            <div className={`auth-message ${msg.type === 'info' ? 'auth-message-info' : ''}`}>
+            <div
+              className={`auth-message ${msg.type === 'info' ? 'auth-message-info' : ''}`}
+              role={msg.type === 'info' ? 'status' : 'alert'}
+            >
               {msg.text}
             </div>
           )}
 
           <form className="auth-form" onSubmit={submit}>
+            {mode === 'register' && (
+              <div>
+                <label className="auth-label" htmlFor="auth-name">Name</label>
+                <input
+                  id="auth-name"
+                  className="auth-input"
+                  type="text"
+                  placeholder="Enter your name"
+                  value={form.name}
+                  onChange={f('name')}
+                  required
+                  autoComplete="name"
+                />
+              </div>
+            )}
+
             <div>
-              <label className="auth-label">Email</label>
+              <label className="auth-label" htmlFor="auth-email">Email</label>
               <input
+                id="auth-email"
                 className="auth-input"
                 type="email"
                 placeholder="Enter your email"
@@ -103,7 +175,7 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
 
             <div>
               <div className="auth-password-label">
-                <label className="auth-label">Password</label>
+                <label className="auth-label" htmlFor="auth-password">Password</label>
                 {mode === 'login' && (
                   <button type="button" className="auth-forgot" onClick={handleForgot}>
                     Forgot password?
@@ -112,6 +184,7 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
               </div>
               <div className="auth-input-wrap">
                 <input
+                  id="auth-password"
                   className="auth-input auth-input-password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Enter your password"
@@ -123,15 +196,41 @@ export default function AuthPage({ initialMode = 'login', onBack }) {
                 <button
                   type="button"
                   className="auth-show-password"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword(v => !v)}
                 >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
+              {mode === 'register' && (
+                <p className="auth-password-hint">
+                  At least 8 characters, including uppercase and lowercase letters, a number, and a symbol.
+                </p>
+              )}
             </div>
 
+            {mode === 'register' && (
+              <div>
+                <label className="auth-label" htmlFor="auth-confirm-password">Confirm password</label>
+                <div className="auth-input-wrap">
+                  <input
+                    id="auth-confirm-password"
+                    className="auth-input auth-input-password"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Enter your password again"
+                    value={form.confirmPassword}
+                    onChange={f('confirmPassword')}
+                    required
+                    autoComplete="new-password"
+                  />
+                </div>
+              </div>
+            )}
+
             <button type="submit" className="auth-submit" disabled={loading}>
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading
+                ? (mode === 'login' ? 'Signing in...' : 'Creating account...')
+                : (mode === 'login' ? 'Sign In' : 'Create account')}
             </button>
           </form>
 

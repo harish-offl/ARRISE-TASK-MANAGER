@@ -1,13 +1,14 @@
 import { useState, useRef, useEffect } from 'react'
-import { Search, Plus, Bell, Sun, Moon, ChevronDown, X, LayoutDashboard, Users, UserCheck, FolderOpen, CheckSquare, FileText } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { Search, Plus, Bell, Sun, Moon, Monitor, ChevronDown, X, LayoutDashboard, Users, UserCheck, FolderOpen, CheckSquare, ListTodo, FileText, CreditCard, TrendingUp, Receipt, BarChart2, Calendar, FileArchive, Settings, LogOut, Check } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
-import PillNav from './PillNav'
+import './TopBar.css'
 
 const CREATE_ITEMS_FULL = [
   { label: 'Add Lead', page: 'leads', action: 'new' },
   { label: 'Add Client', page: 'clients', action: 'new' },
-  { label: 'Add Employee', page: 'employees', action: 'new' },
+  { label: 'Add Team Member', page: 'team', action: 'new' },
   { label: 'Add Project', page: 'projects', action: 'new' },
   { label: 'Add Task', page: 'tasks', action: 'new' },
   { label: 'Add Invoice', page: 'invoices', action: 'new' },
@@ -17,68 +18,30 @@ const CREATE_ITEMS_FULL = [
   { label: 'Add Common To-Do', page: 'todos', action: 'new' },
 ]
 
-const CREATE_ITEMS_ADMIN = [
-  { label: 'Add Lead', page: 'leads', action: 'new' },
-  { label: 'Add Client', page: 'clients', action: 'new' },
-  { label: 'Add Employee', page: 'employees', action: 'new' },
-  { label: 'Add Project', page: 'projects', action: 'new' },
-  { label: 'Add Task', page: 'tasks', action: 'new' },
-  { label: 'Add Invoice', page: 'invoices', action: 'new' },
-  { label: 'Record Payment', page: 'payments', action: 'new' },
-  { label: 'Add Revenue', page: 'revenue', action: 'new' },
-  { label: 'Add Expense', page: 'expenses', action: 'new' },
-  { label: 'Add Common To-Do', page: 'todos', action: 'new' },
-]
-
-const CREATE_ITEMS_PARTNER = [
-  { label: 'Add Task', page: 'tasks', action: 'new' },
-  { label: 'Add Invoice', page: 'invoices', action: 'new' },
-  { label: 'Record Payment', page: 'payments', action: 'new' },
-  { label: 'Add Revenue', page: 'revenue', action: 'new' },
-  { label: 'Add Expense', page: 'expenses', action: 'new' },
-]
-
-const CREATE_ITEMS_TEAM_LEAD = [
-  { label: 'Add Task', page: 'tasks', action: 'new' },
-  { label: 'Add Project', page: 'projects', action: 'new' },
-]
-
-const CREATE_ITEMS_EMPLOYEE = [
-  { label: 'Add Task', page: 'tasks', action: 'new' },
-]
-
-function getCreateItems(role) {
-  const r = role ? role.trim().toLowerCase() : 'employee'
-  switch (r) {
-    case 'super-admin':
-    case 'admin':
-      return CREATE_ITEMS_ADMIN
-    case 'partner':
-      return CREATE_ITEMS_PARTNER
-    case 'team-lead':
-      return CREATE_ITEMS_TEAM_LEAD
-    case 'employee':
-    default:
-      return CREATE_ITEMS_EMPLOYEE
-  }
-}
-
-const getTopBarStyle = dark => ({
-  background: dark ? '#1A1A1A' : '#FFFFFF',
-  borderBottom: `1px solid ${dark ? '#2A2A2A' : '#E3E3E3'}`,
+const getTopBarStyle = () => ({
+  background: 'var(--navigation-background)',
+  borderBottom: '1px solid var(--border)',
   minHeight: 60,
-  color: dark ? '#F5F7FA' : '#1F1F1F'
+  color: 'var(--text-primary)'
 })
 
-export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreate }) {
-  const { user } = useAuth()
+export default function TopBar({ onNav, active, dark, themePreference, onThemeChange, onQuickCreate, onLogout }) {
+  const { user, logout } = useAuth()
   const { notifications, setNotifications } = useApp()
   const [plusOpen, setPlusOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [q, setQ] = useState('')
   const [notifOpen, setNotifOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [themeOpen, setThemeOpen] = useState(false)
+  const [openGroup, setOpenGroup] = useState(null)
+  const [navMenuPosition, setNavMenuPosition] = useState({ top: 0, left: 0 })
   const plusRef = useRef()
   const notifRef = useRef()
+  const accountRef = useRef()
+  const themeRef = useRef()
+  const navRef = useRef()
+  const navMenuRef = useRef()
 
   const unread = notifications.filter(n => !n.read).length
 
@@ -86,89 +49,213 @@ export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreat
     const close = e => {
       if (plusRef.current && !plusRef.current.contains(e.target)) setPlusOpen(false)
       if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false)
+      if (accountRef.current && !accountRef.current.contains(e.target)) setAccountOpen(false)
+      if (themeRef.current && !themeRef.current.contains(e.target)) setThemeOpen(false)
+      if (
+        navRef.current && !navRef.current.contains(e.target) &&
+        navMenuRef.current && !navMenuRef.current.contains(e.target)
+      ) setOpenGroup(null)
     }
+    const closeNavMenu = () => setOpenGroup(null)
     document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
+    window.addEventListener('resize', closeNavMenu)
+    const navElement = navRef.current
+    navElement?.addEventListener('scroll', closeNavMenu)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      window.removeEventListener('resize', closeNavMenu)
+      navElement?.removeEventListener('scroll', closeNavMenu)
+    }
   }
 
   useEffect(useEffectMount, [])
 
   const markAllRead = () => setNotifications(ns => ns.map(n => ({ ...n, read: true })))
 
-  const navItems = [
-    { label: 'Dashboard', href: 'dashboard', icon: <LayoutDashboard /> },
-    { label: 'Leads', href: 'leads', icon: <Users /> },
-    { label: 'Clients', href: 'clients', icon: <UserCheck /> },
-    { label: 'Projects', href: 'projects', icon: <FolderOpen /> },
-    { label: 'Tasks', href: 'tasks', icon: <CheckSquare /> },
-    { label: 'Invoices', href: 'invoices', icon: <FileText /> },
+  const navGroups = [
+    {
+      id: 'crm',
+      label: 'CRM',
+      items: [
+        { label: 'Leads', href: 'leads', icon: Users },
+        { label: 'Clients', href: 'clients', icon: UserCheck },
+        { label: 'Team', href: 'team', icon: UserCheck },
+      ],
+    },
+    {
+      id: 'operations',
+      label: 'Operations',
+      items: [
+        { label: 'Projects', href: 'projects', icon: FolderOpen },
+        { label: 'Tasks', href: 'tasks', icon: CheckSquare },
+        { label: 'Common To-Do', href: 'todos', icon: ListTodo },
+      ],
+    },
+    {
+      id: 'finance',
+      label: 'Finance',
+      items: [
+        { label: 'Invoices', href: 'invoices', icon: FileText },
+        { label: 'Payments', href: 'payments', icon: CreditCard },
+        { label: 'Revenue', href: 'revenue', icon: TrendingUp },
+        { label: 'Expenses', href: 'expenses', icon: Receipt },
+      ],
+    },
+    {
+      id: 'workspace',
+      label: 'Analytics',
+      items: [
+        { label: 'Reports', href: 'reports', icon: BarChart2 },
+        { label: 'Calendar', href: 'calendar', icon: Calendar },
+        { label: 'Documents', href: 'documents', icon: FileArchive },
+      ],
+    },
   ]
 
-  const createItems = getCreateItems(user?.role)
+  const handleLogout = () => {
+    logout()
+    if (onLogout) onLogout()
+  }
+
+  const toggleNavGroup = (groupId, event) => {
+    if (openGroup === groupId) {
+      setOpenGroup(null)
+      return
+    }
+    const rect = event.currentTarget.getBoundingClientRect()
+    const menuWidth = 210
+    setNavMenuPosition({
+      top: rect.bottom + 8,
+      left: Math.max(8, Math.min(rect.left, window.innerWidth - menuWidth - 8)),
+    })
+    setOpenGroup(groupId)
+  }
+
+  const activeNavGroup = navGroups.find(group => group.id === openGroup)
 
   return (
-    <div className="flex items-center justify-between px-6 py-3 gap-2 flex-wrap"
-      style={getTopBarStyle(dark)}>
+    <div className="topbar-layout"
+      style={getTopBarStyle()}>
 
-      {/* Pill navigation */}
-      <div className="hidden lg:flex min-w-0 flex-1" style={{ maxWidth: 760 }}>
-        <PillNav
-          logo={<span style={{ fontSize: 15, fontWeight: 800, color: dark ? '#fff' : '#18181b' }}>A</span>}
-          logoAlt="ARRISE"
-          logoHref="#"
-          items={navItems}
-          activeHref={active}
-          onItemClick={(item, _index, event) => {
-            event.preventDefault()
-            onNav(item.href)
-          }}
-          theme={dark ? 'dark' : 'light'}
-          layout="joined"
-          size="md"
-          surface="glass"
-          itemStyle="plain"
-          hoverEffect="glide"
-          indicator="dot"
-          highlightColor="#DCABEC"
-          barColor={dark ? 'rgba(38,35,46,0.78)' : 'rgba(240,240,243,0.92)'}
-          textColor={dark ? '#F4F4F5' : '#18181B'}
-          collapse="auto"
-          ariaLabel="Primary"
-        />
+      <div className="topbar-brand" aria-label="ARRISE workspace">
+        <div className="topbar-brand-mark">A</div>
+        <div className="topbar-brand-copy">
+          <strong>ARRISE</strong>
+          <span>Partners in Progress</span>
+        </div>
       </div>
 
+      <nav className="topbar-navigation" aria-label="Primary navigation" ref={navRef}>
+        <button
+          type="button"
+          className={`topbar-nav-item ${active === 'dashboard' ? 'active' : ''}`}
+          aria-label="Dashboard"
+          onClick={() => { setOpenGroup(null); onNav('dashboard') }}
+          aria-current={active === 'dashboard' ? 'page' : undefined}
+        >
+          <LayoutDashboard size={14} aria-hidden="true" />
+          <span>Dashboard</span>
+        </button>
+
+        {navGroups.map(group => {
+          const groupActive = group.items.some(item => item.href === active)
+          return (
+            <div className="topbar-nav-group" key={group.id}>
+              <button
+                type="button"
+                className={`topbar-nav-item ${groupActive ? 'active' : ''}`}
+                aria-label={group.label}
+                aria-haspopup="true"
+                aria-controls={`topbar-nav-menu-${group.id}`}
+                onClick={event => toggleNavGroup(group.id, event)}
+                aria-expanded={openGroup === group.id}
+              >
+                <span>{group.label}</span>
+                <ChevronDown size={12} aria-hidden="true" />
+              </button>
+            </div>
+          )
+        })}
+
+        <button
+          type="button"
+          className={`topbar-nav-item topbar-settings ${active === 'settings' ? 'active' : ''}`}
+          aria-label="Settings"
+          onClick={() => { setOpenGroup(null); onNav('settings') }}
+          aria-current={active === 'settings' ? 'page' : undefined}
+        >
+          <Settings size={14} aria-hidden="true" />
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      {activeNavGroup && createPortal(
+        <div
+          ref={navMenuRef}
+          id={`topbar-nav-menu-${activeNavGroup.id}`}
+          className="topbar-nav-menu card"
+          style={{ top: navMenuPosition.top, left: navMenuPosition.left }}
+        >
+          {activeNavGroup.items.map(({ label, href, icon: Icon }) => (
+            <button
+              type="button"
+              key={href}
+              className={active === href ? 'active' : ''}
+              onClick={() => { setOpenGroup(null); onNav(href) }}
+              aria-current={active === href ? 'page' : undefined}
+            >
+              <Icon size={14} aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>,
+        document.body
+      )}
+
       {/* Search */}
-      <div className="flex-1 max-w-sm relative min-w-[180px]">
+      <div className="topbar-search">
         {searchOpen ? (
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#AAA' }} />
-              <input className="inp" style={{ paddingLeft: 34, fontSize: 13 }}
+          <div className="topbar-search-field">
+            <Search size={15} aria-hidden="true" />
+            <input
+                className="topbar-search-input"
+                aria-label="Search"
                 placeholder="Search leads, clients, tasks..." autoFocus
                 value={q} onChange={e => setQ(e.target.value)} />
-            </div>
-            <button onClick={() => { setSearchOpen(false); setQ('') }} className="btn btn-ghost btn-xs"><X size={13} /></button>
+            <button
+              type="button"
+              onClick={() => { setSearchOpen(false); setQ('') }}
+              className="topbar-search-close"
+              aria-label="Close search"
+            >
+              <X size={15} />
+            </button>
           </div>
         ) : (
-          <button onClick={() => setSearchOpen(true)} className="btn btn-ghost btn-sm w-full justify-start gap-2" style={{ color: dark ? '#B7C0CA' : '#5B6470' }}>
-            <Search size={14} /><span style={{ fontSize: 13 }}>Search...</span>
+          <button type="button" onClick={() => setSearchOpen(true)} className="topbar-search-button">
+            <Search size={15} aria-hidden="true" /><span>Search...</span>
           </button>
         )}
       </div>
 
       {/* Right actions */}
-      <div className="flex items-center gap-2">
+      <div className="topbar-actions">
         {/* Create */}
         <div className="relative" ref={plusRef}>
-          <button onClick={() => setPlusOpen(o => !o)} className="btn btn-primary btn-sm gap-1">
-            <Plus size={14} /><span className="hidden sm:inline">Create</span><ChevronDown size={12} />
+          <button
+            type="button"
+            onClick={() => setPlusOpen(o => !o)}
+            className="btn btn-primary btn-sm topbar-create"
+            aria-expanded={plusOpen}
+          >
+            <Plus size={14} /><span className="topbar-create-label">Create</span><ChevronDown size={12} />
           </button>
           {plusOpen && (
             <div className="card" style={{ position: 'absolute', right: 0, top: '110%', minWidth: 190, zIndex: 100, padding: '6px 0', boxShadow: '0 8px 30px rgba(0,0,0,0.12)' }}>
-              {createItems.map(item => (
+              {CREATE_ITEMS_FULL.map(item => (
                 <button key={item.label} onClick={() => { onQuickCreate(item); setPlusOpen(false) }}
-                  style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 16px', fontSize: 13, color: dark ? '#F5F7FA' : '#333', background: 'none', border: 'none', cursor: 'pointer' }}
-                  onMouseEnter={e => e.target.style.background = dark ? '#1F272E' : '#F3F3F1'}
+                  style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 16px', fontSize: 13, color: 'var(--text-primary)', background: 'none', border: 'none', cursor: 'pointer' }}
+                  onMouseEnter={e => e.target.style.background = 'var(--soft-hover)'}
                   onMouseLeave={e => e.target.style.background = 'none'}>
                   {item.label}
                 </button>
@@ -179,7 +266,13 @@ export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreat
 
         {/* Notifications */}
         <div className="relative" ref={notifRef}>
-          <button onClick={() => setNotifOpen(o => !o)} className="btn btn-ghost btn-sm" style={{ position: 'relative', padding: '7px' }}>
+          <button
+            type="button"
+            onClick={() => setNotifOpen(o => !o)}
+            className="btn btn-ghost btn-sm topbar-icon-button"
+            aria-label="Notifications"
+            aria-expanded={notifOpen}
+          >
             <Bell size={16} />
             {unread > 0 && (
               <span style={{ position: 'absolute', top: 3, right: 3, width: 7, height: 7, borderRadius: '50%', background: '#D9534F' }} />
@@ -187,15 +280,15 @@ export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreat
           </button>
           {notifOpen && (
             <div className="card" style={{ position: 'absolute', right: 0, top: '110%', width: 300, zIndex: 100, boxShadow: '0 8px 30px rgba(0,0,0,0.12)' }}>
-              <div className="flex items-center justify-between p-3 border-b" style={{ borderColor: '#E3E3E3' }}>
+              <div className="flex items-center justify-between p-3 border-b" style={{ borderColor: 'var(--border)' }}>
                 <span style={{ fontSize: 13, fontWeight: 600 }}>Notifications</span>
-                {unread > 0 && <button onClick={markAllRead} style={{ fontSize: 11, color: '#4D7CFE', background: 'none', border: 'none', cursor: 'pointer' }}>Mark all read</button>}
+                {unread > 0 && <button onClick={markAllRead} style={{ fontSize: 11, color: 'var(--info)', background: 'none', border: 'none', cursor: 'pointer' }}>Mark all read</button>}
               </div>
               <div style={{ maxHeight: 300, overflowY: 'auto' }}>
                 {notifications.length === 0 ? (
                   <p style={{ fontSize: 13, color: '#777', padding: 16, textAlign: 'center' }}>No notifications</p>
                 ) : notifications.slice(0, 10).map(n => (
-                  <div key={n.id} style={{ padding: '10px 14px', borderBottom: '1px solid #F0F0F0', background: n.read ? 'transparent' : '#FAFFF5' }}>
+                  <div key={n.id} style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)', background: n.read ? 'transparent' : 'var(--brand-peach-bg)' }}>
                     <p style={{ fontSize: 13, fontWeight: n.read ? 400 : 600 }}>{n.title}</p>
                     <p style={{ fontSize: 11, color: '#777', marginTop: 2 }}>{n.body}</p>
                   </div>
@@ -205,14 +298,64 @@ export default function TopBar({ onNav, active, dark, onToggleDark, onQuickCreat
           )}
         </div>
 
-        {/* Dark mode */}
-        <button onClick={onToggleDark} className="btn btn-ghost btn-sm" style={{ padding: '7px' }}>
-          {dark ? <Sun size={15} /> : <Moon size={15} />}
-        </button>
+        {/* Theme selector */}
+        <div className="relative" ref={themeRef}>
+          <button
+            type="button"
+            onClick={() => setThemeOpen(open => !open)}
+            className="btn btn-ghost btn-sm topbar-icon-button"
+            aria-label={`Theme: ${themePreference}`}
+            title={`Theme: ${themePreference}`}
+            aria-expanded={themeOpen}
+          >
+            {themePreference === 'system' ? <Monitor size={15} /> : dark ? <Moon size={15} /> : <Sun size={15} />}
+          </button>
+          {themeOpen && (
+            <div className="card topbar-theme-menu" role="group" aria-label="Choose theme">
+              {[
+                { id: 'light', label: 'Light', Icon: Sun },
+                { id: 'dark', label: 'Dark', Icon: Moon },
+                { id: 'system', label: 'System', Icon: Monitor },
+              ].map(({ id, label, Icon }) => (
+                <button
+                  type="button"
+                  key={id}
+                  className={themePreference === id ? 'selected' : ''}
+                  aria-pressed={themePreference === id}
+                  onClick={() => { onThemeChange(id); setThemeOpen(false) }}
+                >
+                  <Icon size={14} aria-hidden="true" />
+                  <span>{label}</span>
+                  {themePreference === id && <Check size={14} aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* Avatar */}
-        <div style={{ width: 32, height: 32, borderRadius: '50%', background: dark ? '#F5F7FA' : '#1F1F1F', color: dark ? '#1F1F1F' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-          {user?.name?.[0]?.toUpperCase() || 'A'}
+        <div className="relative" ref={accountRef}>
+          <button
+            type="button"
+            className="topbar-avatar"
+            aria-label={`${user?.name || 'User'} account`}
+            aria-expanded={accountOpen}
+            onClick={() => setAccountOpen(o => !o)}
+          >
+            {user?.name?.[0]?.toUpperCase() || 'A'}
+          </button>
+          {accountOpen && (
+            <div className="card topbar-account-menu">
+              <div className="topbar-account-name">
+                <strong>{user?.name || 'User'}</strong>
+                <span>{user?.email || ''}</span>
+              </div>
+              <button type="button" onClick={handleLogout}>
+                <LogOut size={14} />
+                Logout
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

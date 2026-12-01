@@ -637,7 +637,7 @@ function KanbanView({ leads, onEdit, onDelete, onConvert, setLeads }) {
                 {l.assigned && <p style={{ fontSize: 11, color: '#AAA', marginTop: 5 }}>{l.assigned}</p>}
                 <div className="flex items-center justify-between mt-2">
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ width: 10, height: 10, borderRadius: '50%', background: l.whatsappSent ? 'linear-gradient(110deg, #FBCE91 0%, #DCABEC 100%)' : '#25D366', display: 'inline-block', boxShadow: '0 0 0 1px rgba(0,0,0,0.08)' }} />
+                    <span style={{ width: 10, height: 10, borderRadius: '50%', background: l.whatsappSent ? 'var(--success)' : '#25D366', display: 'inline-block', boxShadow: '0 0 0 1px rgba(0,0,0,0.08)' }} />
                     <span style={{ fontSize: 11, color: '#777' }}>{l.whatsappSent ? 'Messaged' : 'Not Messaged'}</span>
                   </div>
                   <div className="flex gap-1">

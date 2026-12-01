@@ -12,7 +12,7 @@ const ALL_NAV = [
   { id: 'dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
   { id: 'leads',      icon: Users,           label: 'Leads' },
   { id: 'clients',    icon: UserCheck,       label: 'Clients' },
-  { id: 'employees',  icon: UserCheck,       label: 'Employees' },
+  { id: 'team',       icon: UserCheck,       label: 'Team' },
   { id: 'projects',   icon: FolderOpen,      label: 'Projects' },
   { id: 'tasks',      icon: CheckSquare,     label: 'Tasks' },
   { id: 'todos',      icon: ListTodo,        label: 'Common To-Do' },
@@ -26,81 +26,21 @@ const ALL_NAV = [
   { id: 'settings',   icon: Settings,        label: 'Settings' },
 ]
 
-const ADMIN_PARTNER_NAV = [
-  { id: 'dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
-  { id: 'leads',      icon: Users,           label: 'Leads' },
-  { id: 'clients',    icon: UserCheck,       label: 'Clients' },
-  { id: 'projects',   icon: FolderOpen,      label: 'Projects' },
-  { id: 'tasks',      icon: CheckSquare,     label: 'Tasks' },
-  { id: 'todos',      icon: ListTodo,        label: 'Common To-Do' },
-  { id: 'invoices',   icon: FileText,        label: 'Invoices' },
-  { id: 'payments',   icon: CreditCard,      label: 'Payments' },
-  { id: 'revenue',    icon: TrendingUp,      label: 'Revenue' },
-  { id: 'expenses',   icon: Receipt,         label: 'Expenses' },
-  { id: 'reports',    icon: BarChart2,       label: 'Reports' },
-]
-
-const TEAM_LEAD_NAV = [
-  { id: 'dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
-  { id: 'tasks',      icon: CheckSquare,     label: 'My Tasks' },
-  { id: 'todos',      icon: ListTodo,        label: 'To-Dos' },
-  { id: 'calendar',   icon: Calendar,        label: 'Calendar' },
-  { id: 'reports',    icon: BarChart2,       label: 'Team Reports' },
-]
-
-const EMPLOYEE_NAV = [
-  { id: 'employee-dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { id: 'tasks', icon: CheckSquare, label: 'My Tasks' },
-  { id: 'todos', icon: ListTodo, label: 'To-Dos' },
-  { id: 'calendar', icon: Calendar, label: 'Calendar' },
-  { id: 'documents', icon: FileArchive, label: 'Documents' },
-  { id: 'settings', icon: Settings, label: 'Settings' },
-]
-
-const PARTNER_NAV = [
-  { id: 'employee-dashboard', icon: LayoutDashboard, label: 'My Workspace' },
-  { id: 'tasks', icon: CheckSquare, label: 'My Tasks' },
-  { id: 'todos', icon: ListTodo, label: 'My To-Dos' },
-  { id: 'calendar', icon: Calendar, label: 'Calendar' },
-  { id: 'settings', icon: Settings, label: 'Settings' },
-]
-
-function getNavForRole(role) {
-  const r = role ? role.trim().toLowerCase() : 'employee'
-  switch (r) {
-    case 'super-admin':
-    case 'admin':
-      return ALL_NAV
-    case 'partner':
-      return PARTNER_NAV
-    case 'team-lead':
-      return TEAM_LEAD_NAV
-    case 'employee':
-    default:
-      return EMPLOYEE_NAV
-  }
-}
-
-export default function Sidebar({ active, onNav, collapsed, setCollapsed, dark = false }) {
+export default function Sidebar({ active, onNav, collapsed, setCollapsed, dark = false, onLogout }) {
   const { user, logout } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
   const W = collapsed ? 60 : 220
-  const role = user?.role ? user.role.trim().toLowerCase() : 'employee'
-  const NAV = getNavForRole(role)
+  const NAV = ALL_NAV
 
   const initial = user?.name?.[0]?.toUpperCase() || 'A'
   const shellBg = dark ? '#1A1A1A' : '#FFFFFF'
   const shellText = dark ? '#F5F7FA' : '#1F1F1F'
   const softText = dark ? '#B7C0CA' : '#666666'
   const border = dark ? '#2A2A2A' : '#E3E3E3'
-  const roleLabels = {
-    'super-admin': 'Super Admin',
-    admin: 'Admin',
-    partner: 'Partner',
-    'team-lead': 'Team Lead',
-    employee: 'Employee',
+  const handleLogout = () => {
+    logout()
+    if (onLogout) onLogout()
   }
-  const roleLabel = roleLabels[role] || 'Employee'
 
   const Content = ({ mobile = false }) => (
     <div className="sidebar-wrap flex flex-col"
@@ -147,13 +87,12 @@ export default function Sidebar({ active, onNav, collapsed, setCollapsed, dark =
             <div style={{ width: 32, height: 32, borderRadius: '50%', background: dark ? '#F5F7FA' : '#1F1F1F', color: dark ? '#1F1F1F' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, flexShrink: 0 }}>{initial}</div>
             <div style={{ minWidth: 0 }}>
               <p style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: shellText }}>{user?.name || 'User'}</p>
-              <p style={{ fontSize: 11, color: softText }}>{roleLabel}</p>
             </div>
           </div>
         ) : (
           <div style={{ width: 32, height: 32, borderRadius: '50%', background: dark ? '#F5F7FA' : '#1F1F1F', color: dark ? '#1F1F1F' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, margin: '0 auto 8px' }}>{initial}</div>
         )}
-        <button onClick={logout} className="nav-item w-full" title={collapsed && !mobile ? 'Logout' : ''} style={dark ? undefined : { color: '#5b6470' }}>
+        <button onClick={handleLogout} className="nav-item w-full" title={collapsed && !mobile ? 'Logout' : ''} style={dark ? undefined : { color: '#5b6470' }}>
           <LogOut size={14} style={{ flexShrink: 0 }} />
           {(!collapsed || mobile) && <span style={{ fontSize: 13 }}>Logout</span>}
         </button>

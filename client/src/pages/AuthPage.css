@@ -1,21 +1,18 @@
 .auth-page {
-  --auth-ink: #171717;
-  --auth-muted: #777b83;
-  --auth-peach: #FBCE91;
-  --auth-lavender: #DCABEC;
-  --auth-gradient: linear-gradient(110deg, #FBCE91 0%, #DCABEC 100%);
-  --auth-peach-bg: #FCEBD7;
-  --auth-lavender-bg: #F1E5F7;
+  --auth-ink: var(--text-primary);
+  --auth-muted: var(--text-secondary);
+  --auth-peach: var(--brand-primary);
+  --auth-lavender: var(--brand-purple);
+  --auth-gradient: var(--brand-gradient);
+  --auth-peach-bg: var(--brand-peach-bg);
+  --auth-lavender-bg: var(--brand-lavender-bg);
   min-height: 100vh;
   display: grid;
   place-items: center;
   position: relative;
   overflow: hidden;
   padding: 32px 24px;
-  background:
-    radial-gradient(circle at 82% 18%, rgba(251, 206, 145, 0.18), transparent 24%),
-    radial-gradient(circle at 12% 82%, rgba(220, 171, 236, 0.12), transparent 20%),
-    #F9F9F9;
+  background: var(--background);
   color: var(--auth-ink);
   font-family: 'Bricolage Grotesque';
 }
@@ -45,12 +42,12 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #676b73;
+  color: var(--text-secondary);
   font: 600 13px/1 'Bricolage Grotesque';
   cursor: pointer;
 }
 
-.auth-back:hover { color: #000; }
+.auth-back:hover { color: var(--primary); }
 
 .auth-brand {
   display: flex;
@@ -65,8 +62,8 @@
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: var(--auth-ink);
-  color: #fff;
+  background: var(--brand-secondary);
+  color: #F6EFE4;
   font-size: 22px;
   font-weight: 800;
   transform: rotate(-5deg);
@@ -82,7 +79,7 @@
   letter-spacing: -1.8px;
 }
 
-.auth-brand-name span { color: #AC78C1; }
+.auth-brand-name span { color: var(--accent); }
 
 .auth-heading {
   margin: 0 0 6px;
@@ -103,27 +100,53 @@
 
 .auth-card {
   padding: 26px;
-  border: 1px solid rgba(23, 26, 31, 0.09);
+  border: 1px solid var(--border);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 22px 50px rgba(23, 26, 31, 0.08);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   backdrop-filter: blur(16px);
+}
+
+.auth-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface-secondary);
+}
+
+.auth-mode-switch button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 700 13px/1 'Bricolage Grotesque';
+  cursor: pointer;
+}
+
+.auth-mode-switch button.auth-mode-active {
+  background: var(--surface-elevated);
+  color: var(--auth-ink);
+  box-shadow: 0 1px 4px rgba(30, 30, 30, 0.12);
 }
 
 .auth-message {
   margin-bottom: 16px;
   padding: 11px 12px;
-  border: 1px solid rgba(220, 171, 236, 0.32);
+  border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--auth-lavender-bg);
-  color: #000;
+  color: var(--text-primary);
   font-size: 13px;
 }
 
 .auth-message-info {
-  border-color: rgba(46, 139, 87, 0.22);
-  background: rgba(46, 139, 87, 0.08);
-  color: #246943;
+  border-color: color-mix(in srgb, var(--success) 32%, transparent);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success);
 }
 
 .auth-form {
@@ -135,9 +158,16 @@
 .auth-label {
   display: block;
   margin-bottom: 7px;
-  color: #4f535b;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
+}
+
+.auth-password-hint {
+  margin: 7px 0 0;
+  color: var(--auth-muted);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .auth-password-label {
@@ -155,9 +185,9 @@
   width: 100%;
   box-sizing: border-box;
   padding: 12px 13px;
-  border: 1px solid rgba(23, 26, 31, 0.12);
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface-elevated);
   color: var(--auth-ink);
   font: 500 14px/1.2 'Bricolage Grotesque';
   outline: none;
@@ -167,15 +197,15 @@
 .auth-input-password { padding-right: 54px; }
 .auth-input::placeholder { color: #a1a4aa; }
 .auth-input:focus {
-  border-color: rgba(220, 171, 236, 0.85);
-  box-shadow: 0 0 0 3px rgba(220, 171, 236, 0.16);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .auth-show-password,
 .auth-forgot {
   border: 0;
   background: transparent;
-  color: #000;
+  color: var(--primary-hover);
   font: 700 12px/1 'Bricolage Grotesque';
   cursor: pointer;
 }
@@ -190,7 +220,7 @@
 
 .auth-forgot { padding: 0; }
 .auth-forgot:hover,
-.auth-show-password:hover { color: #000; background: var(--auth-peach-bg); }
+.auth-show-password:hover { color: var(--primary-hover); background: var(--auth-peach-bg); }
 
 .auth-submit {
   width: 100%;
@@ -199,8 +229,8 @@
   border: 1px solid transparent;
   border-radius: 10px;
   background: var(--auth-gradient);
-  color: #000;
-  box-shadow: 0 10px 22px rgba(220, 171, 236, 0.20);
+  color: var(--primary-foreground);
+  box-shadow: 0 8px 18px rgba(190, 80, 41, 0.20);
   font: 700 14px/1 'Bricolage Grotesque';
   cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
@@ -208,8 +238,8 @@
 
 .auth-submit:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: linear-gradient(110deg, #fbd79f 0%, #e4b9f2 100%);
-  box-shadow: 0 12px 26px rgba(251, 206, 145, 0.24);
+  background: var(--primary-hover);
+  box-shadow: 0 10px 22px rgba(190, 80, 41, 0.24);
 }
 
 .auth-submit:disabled { cursor: not-allowed; opacity: 0.65; }
@@ -231,31 +261,31 @@
   content: '';
   height: 1px;
   flex: 1;
-  background: rgba(23, 26, 31, 0.08);
+  background: var(--border);
 }
 
 .auth-demo-list { display: grid; gap: 8px; }
 
 .auth-demo-account {
   padding: 9px 10px;
-  border: 1px solid rgba(23, 26, 31, 0.07);
+  border: 1px solid var(--border);
   border-radius: 9px;
-  background: #f8f8f5;
-  color: #666a72;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .auth-switch {
   margin: 19px 0 0;
   text-align: center;
-  color: #777b83;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .auth-switch button {
   border: 0;
   background: transparent;
-  color: #000;
+  color: var(--primary-hover);
   font: 700 13px/1 'Bricolage Grotesque';
   cursor: pointer;
 }

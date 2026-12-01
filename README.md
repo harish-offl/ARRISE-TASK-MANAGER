@@ -54,5 +54,12 @@ Vercel project settings:
 - Streak system with milestones
 - Colorful notes with star/edit/delete
 - Monthly calendar with completion dots
-- Dark / Light theme
+- Light, dark, and system appearance themes with per-account persistence
 - Fully responsive (desktop, tablet, mobile)
+
+## Appearance system
+
+The client uses semantic CSS variables in `client/src/index.css` for the brand
+palette and light/dark surfaces. Users can choose Light, Dark, or System from
+the top navigation or Settings → Appearance. Preferences are stored per
+account in browser local storage and applied before the app renders.

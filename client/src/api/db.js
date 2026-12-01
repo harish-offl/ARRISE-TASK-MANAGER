@@ -2,7 +2,7 @@
 function getUser() {
   try {
     const s = JSON.parse(localStorage.getItem('arrise_auth') || 'null')
-    return s?.username || null
+    return s?.user?.email || s?.username || null
   } catch { return null }
 }
 
