@@ -17,6 +17,9 @@ const SERVICES = ['Social Media Marketing','Video Editing','Graphic Design','Web
 const EMPTY = { name:'', company:'', phone:'', whatsapp:'', email:'', industry:'', category:'', location:'', source:'Instagram', service:'Social Media Marketing', value:'', assigned:'', priority:'Medium', status:'New', firstContact:'', lastContact:'', nextFollowup:'', expectedClose:'', notes:'', whatsappSent:false, whatsappSentAt:null, messageCount:0, lastWhatsappMessage:'' }
 
 const INPUT_HEADER_MAP = {
+  'business name': 'title',
+  businessname: 'title',
+  business_name: 'title',
   title: 'title',
   companyname: 'title',
   company: 'title',
@@ -92,6 +95,18 @@ function normalizeCategory(category) {
   if (!category) return ''
   const normalized = category.toString().trim().toLowerCase()
   return CATEGORY_NORMALIZER[normalized] || category.toString().trim()
+}
+
+function getWebsiteHref(website) {
+  const value = String(website || '').trim()
+  if (!value) return ''
+
+  try {
+    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(value) ? value : `https://${value}`)
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : ''
+  } catch {
+    return ''
+  }
 }
 
 function detectHeaders(headers) {
@@ -277,6 +292,9 @@ export default function Leads() {
         company: row.companyName,
         phone: row.normalizedPhone,
         whatsapp: row.whatsappNumber,
+        city: row.city,
+        website: row.website,
+        totalScore: row.rating,
         email: '',
         industry: '',
         category: row.businessType,
@@ -419,29 +437,36 @@ export default function Leads() {
             <table className="tbl">
               <thead>
                 <tr>
-                  <th>Lead</th><th>Company</th><th>Phone</th><th>WhatsApp</th>
+                  <th>Lead</th><th>Phone / WhatsApp</th><th>Website</th>
                   <th>Status</th><th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {pageData.length === 0 && (
-                  <tr><td colSpan={6} style={{ textAlign: 'center', padding: 40, color: '#AAA' }}>No leads found</td></tr>
+                  <tr><td colSpan={5} style={{ textAlign: 'center', padding: 40, color: '#AAA' }}>No leads found</td></tr>
                 )}
                 {pageData.map(l => (
                   <tr key={l.id}>
                     <td><span style={{ fontWeight: 600 }}>{l.name}</span></td>
-                    <td style={{ color: '#777', fontSize: 13 }}>{l.company}</td>
-                    <td style={{ fontSize: 13 }}>{l.phone}</td>
-                    <td style={{ minWidth: 120 }}>
-                      <motion.button
-                        whileTap={{ scale: 0.95 }}
-                        whileHover={{ y: -1 }}
-                        onClick={() => openWhatsapp(l)}
-                        className={`btn btn-whatsapp btn-xs${l.whatsappSent ? ' sent' : ''}`}
-                        title={l.whatsappSent ? 'Message already sent' : 'Click to message on WhatsApp'}
-                        style={{ whiteSpace: 'nowrap', minWidth: 100, height: 32, padding: '0 12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                        {sentFeedback[l.id] === 'sent' ? '✓ Sent' : 'WhatsApp'}
-                      </motion.button>
+                    <td style={{ minWidth: 140 }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+                        <motion.button
+                          whileTap={{ scale: 0.95 }}
+                          whileHover={{ y: -1 }}
+                          onClick={() => openWhatsapp(l)}
+                          className={`btn btn-whatsapp btn-xs${l.whatsappSent ? ' sent' : ''}`}
+                          title={l.whatsappSent ? 'Message already sent' : 'Click to message on WhatsApp'}
+                          style={{ whiteSpace: 'nowrap', minWidth: 100, height: 32, padding: '0 12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {sentFeedback[l.id] === 'sent' ? '✓ Sent' : l.whatsapp || l.phone || 'WhatsApp'}
+                        </motion.button>
+                      </div>
+                    </td>
+                    <td style={{ fontSize: 13, maxWidth: 220 }}>
+                      {getWebsiteHref(l.website) ? (
+                        <a href={getWebsiteHref(l.website)} target="_blank" rel="noopener noreferrer" style={{ color: '#7AA7FF' }}>
+                          {l.website}
+                        </a>
+                      ) : '—'}
                     </td>
                     <td><StatusBadge label={l.status} /></td>
                     <td>
@@ -511,8 +536,10 @@ export default function Leads() {
                   <th>#</th>
                   <th>Company</th>
                   <th>Phone</th>
+                  <th>City</th>
                   <th>Country</th>
                   <th>Website</th>
+                  <th>Total Score</th>
                   <th>Category</th>
                   <th>Status</th>
                   <th>Errors</th>
@@ -520,15 +547,17 @@ export default function Leads() {
               </thead>
               <tbody>
                 {importRows.length === 0 && (
-                  <tr><td colSpan={8} style={{ textAlign: 'center', padding: 30, color: '#AAA' }}>No import rows to preview.</td></tr>
+                  <tr><td colSpan={10} style={{ textAlign: 'center', padding: 30, color: '#AAA' }}>No import rows to preview.</td></tr>
                 )}
                 {importRows.slice(0, 20).map(row => (
                   <tr key={row.id} style={{ opacity: row.importStatus === 'Invalid' ? 0.7 : 1 }}>
                     <td>{row.rowIndex}</td>
                     <td>{row.companyName || '—'}</td>
                     <td>{row.normalizedPhone || '—'}</td>
+                    <td>{row.city || '—'}</td>
                     <td>{row.countryCode || '—'}</td>
                     <td>{row.website || '—'}</td>
+                    <td>{row.rating === '' ? '—' : row.rating}</td>
                     <td>{row.businessType || '—'}</td>
                     <td>{row.importStatus}</td>
                     <td style={{ fontSize: 11, color: '#D9534F' }}>{row.errors.join(', ')}</td>
