@@ -1,7 +1,8 @@
 import { useState, useMemo, useRef } from 'react'
-import { Plus, Search, Filter, Download, Upload, Eye, Edit2, Trash2, UserPlus, MoreHorizontal } from 'lucide-react'
+import { Plus, Search, Filter, Download, Upload, Eye, Edit2, Trash2, UserPlus, MoreHorizontal, Send, RotateCcw } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { uid, formatINR } from '../store/data'
+import { buildMessage, detectNiche } from '../utils/messageTemplates'
 import Modal from '../components/ui/Modal'
 import StatusBadge from '../components/ui/StatusBadge'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
@@ -215,6 +216,8 @@ export default function Leads() {
   const [form, setForm] = useState(EMPTY)
   const [editId, setEditId] = useState(null)
   const [confirmId, setConfirmId] = useState(null)
+  const [waLead, setWaLead] = useState(null)
+  const [waMessage, setWaMessage] = useState('')
   const [page, setPage] = useState(1)
   const [importModal, setImportModal] = useState(false)
   const [importFileName, setImportFileName] = useState('')
@@ -360,22 +363,39 @@ export default function Leads() {
 
   const openWhatsapp = (l) => {
     const rawPhone = l.whatsapp || l.phone || ''
+    if (!String(rawPhone).replace(/\D/g, '')) return toast.error('No phone number available for WhatsApp')
+    setWaLead(l)
+    setWaMessage(buildMessage(l))
+  }
+
+  const resetWaMessage = () => {
+    if (waLead) setWaMessage(buildMessage(waLead))
+  }
+
+  const closeWhatsapp = () => {
+    setWaLead(null)
+    setWaMessage('')
+  }
+
+  const sendWhatsapp = () => {
+    if (!waLead) return
+    const rawPhone = waLead.whatsapp || waLead.phone || ''
     let digits = String(rawPhone).replace(/\D/g, '')
     if (!digits) return toast.error('No phone number available for WhatsApp')
     if (digits.length === 10) digits = `91${digits}`
-    const businessName = l.company || l.name || 'there'
-    const message = `Hi! 👋\n\nGreetings from Arrise Digital Marketing Agency.\n\nWe're a creative digital marketing agency that helps restaurants, cafés, and businesses build a strong online presence through high-quality content, branding, and performance-driven marketing. Our goal is to help brands attract more customers, increase visibility, and grow consistently across digital platforms.\n\n🚀 Our Services\n\n• 📱 Social Media Management\n• 🎥 Professional Reel Creation\n• 🎨 Poster & Carousel Design\n• 🌐 Website Development\n• 📋 Premium Menu Design\n• 🏷️ Branding & Visual Identity\n• 📢 Promotional Campaigns & Event Marketing\n• 📸 Product Photography & Videography\n\n📦 Monthly Digital Marketing Packages\n\n💡 Starter Plan – ₹3,900\n• 6 Reels\n• 4 Posters\n• 2 Carousels\n• 3 Posts per Week\n\n💡 Growth Plan – ₹5,800\n• 8 Reels\n• 8 Posters\n• 4 Carousels\n• 5 Posts per Week\n\n💡 Elite Plan – ₹9,800\n• 16 Reels\n• 8 Posters\n• 4 Carousels\n• Daily Posting\n\nWe also offer customized packages by combining Digital Marketing, Website Development, and Menu Design to provide your business with a complete online branding solution.\n\n📂 Our Portfolio\n\n🔹 Bon Appetit – Restaurant (Narayana Puram, Madurai)\nhttps://drive.google.com/drive/folders/1gv5bX4WbD-0f99xI4cRgcI0J72tGAESf?usp=drive_link\n\n🔹 Le Brew Café (Opp. High Court, Uthangudi, Madurai)\nhttps://drive.google.com/drive/folders/11wX-_OUEu2ZLKjfQCZzGjT4wZu3v3OJr?usp=drive_link\n\n🔹 PST Construction – Ranipet\nhttps://drive.google.com/drive/folders/1qclR_-ir9-imG8B4pg7r_PjFIiqdOtOY\n\n(This project has recently started, and new creatives will be updated regularly.)\n\n🔹 Other Brand Portfolio\nIncludes:\n• Tikka2Tacco (Food)\n• Urs Choice Madurai (Real Estate)\n• Fun Spot Madurai (Kids Entertainment)\n• Vaigai Namma Taxi\n• Break Time Restaurant\n\nhttps://drive.google.com/drive/folders/1L3Z_T76bST6Ss-lqQjmD5gWRbeRuz_ki?usp=drive_link\n\nhttps://drive.google.com/drive/folders/1WvQaUk6UPOWPuqs_KBV1LATtggz3tkq6?usp=drive_link\n\nWe apologize for sharing multiple links. We're currently organizing all of our work into a single, streamlined portfolio, which will be available soon.\n\nPlease take your time to review our work. We'd be happy to discuss your requirements and recommend the best strategy to help grow your business.\n\nThank you for your time, and we look forward to working with you! 🚀\n\nArrise Digital Marketing Agency\n\nYou focus on your business.\nWe handle the growth.\n`
-    const encoded = encodeURIComponent(message)
-    window.open(`https://wa.me/${digits}?text=${encoded}`, '_blank')
-    setLeads(ls => ls.map(x => x.id === l.id ? {
+    const message = waMessage.trim()
+    if (!message) return toast.error('Message is empty')
+    window.open(`https://wa.me/${digits}?text=${encodeURIComponent(message)}`, '_blank')
+    setLeads(ls => ls.map(x => x.id === waLead.id ? {
       ...x,
       whatsappSent: true,
       whatsappSentAt: new Date().toISOString(),
       messageCount: Number(x.messageCount || 0) + 1,
       lastWhatsappMessage: message,
     } : x))
-    setSentFeedback(prev => ({ ...prev, [l.id]: 'sent' }))
-    setTimeout(() => setSentFeedback(prev => ({ ...prev, [l.id]: undefined })), 1000)
+    setSentFeedback(prev => ({ ...prev, [waLead.id]: 'sent' }))
+    setTimeout(() => setSentFeedback(prev => ({ ...prev, [waLead.id]: undefined })), 1000)
+    closeWhatsapp()
   }
 
   const f = (k) => (e) => setForm(p => ({ ...p, [k]: e.target.value }))
@@ -455,7 +475,7 @@ export default function Leads() {
                           whileHover={{ y: -1 }}
                           onClick={() => openWhatsapp(l)}
                           className={`btn btn-whatsapp btn-xs${l.whatsappSent ? ' sent' : ''}`}
-                          title={l.whatsappSent ? 'Message already sent' : 'Click to message on WhatsApp'}
+                          title={l.whatsappSent ? 'Message already sent — click to send again' : 'Preview and send on WhatsApp'}
                           style={{ whiteSpace: 'nowrap', minWidth: 100, height: 32, padding: '0 12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                           {sentFeedback[l.id] === 'sent' ? '✓ Sent' : l.whatsapp || l.phone || 'WhatsApp'}
                         </motion.button>
@@ -493,7 +513,7 @@ export default function Leads() {
           )}
         </div>
       ) : (
-        <KanbanView leads={filtered} onEdit={openEdit} onDelete={id => setConfirmId(id)} onConvert={convertToClient} setLeads={setLeads} />
+        <KanbanView leads={filtered} onEdit={openEdit} onDelete={id => setConfirmId(id)} onConvert={convertToClient} onWhatsapp={openWhatsapp} setLeads={setLeads} />
       )}
 
       {/* Add/Edit Modal */}
@@ -506,6 +526,37 @@ export default function Leads() {
       <Modal open={modal === 'view'} onClose={() => setModal(null)} title="Lead Details" maxW="580px">
         <LeadView lead={form} onEdit={() => { setEditId(form.id); setModal('edit') }} />
       </Modal>
+
+      {/* WhatsApp Message Modal */}
+      <Modal open={!!waLead} onClose={closeWhatsapp} title="Send WhatsApp Message" maxW="660px">
+        {waLead && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+              <div>
+                <p style={{ fontWeight: 700, fontSize: 14 }}>{waLead.company || waLead.name}</p>
+                <p style={{ fontSize: 12, color: '#777' }}>{waLead.whatsapp || waLead.phone}</p>
+              </div>
+              <span style={{ fontSize: 11, fontWeight: 600, background: '#F0F0F0', color: '#555', padding: '3px 10px', borderRadius: 99, whiteSpace: 'nowrap' }}>
+                {detectNiche(waLead.category, waLead.industry, waLead.company || waLead.name).group}
+              </span>
+            </div>
+            <div>
+              <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 4 }}>Message (edit before sending)</label>
+              <textarea className="inp" rows={13} value={waMessage} onChange={e => setWaMessage(e.target.value)}
+                style={{ resize: 'vertical', lineHeight: 1.5 }} />
+              <p style={{ fontSize: 11, color: '#AAA', marginTop: 6 }}>
+                Loaded from Settings → Custom Messages (your niche text, or the AI auto-message).
+              </p>
+            </div>
+            <div className="flex gap-2 justify-end pt-1">
+              <button className="btn btn-ghost btn-sm" onClick={resetWaMessage}><RotateCcw size={13} /> Reset</button>
+              <button className="btn btn-ghost btn-sm" onClick={closeWhatsapp}>Cancel</button>
+              <button className="btn btn-whatsapp btn-sm" onClick={sendWhatsapp}><Send size={13} /> Send on WhatsApp</button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
 
       <Modal open={importModal} onClose={resetImportState} title="Import Leads from Excel" maxW="760px">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -639,7 +690,7 @@ function LeadView({ lead, onEdit }) {
 
 const KANBAN_COLS = ['New','Contacted','Interested','Proposal Sent','Negotiation','Converted','Lost']
 
-function KanbanView({ leads, onEdit, onDelete, onConvert, setLeads }) {
+function KanbanView({ leads, onEdit, onDelete, onConvert, onWhatsapp, setLeads }) {
   const byStatus = (s) => leads.filter(l => {
     if (s === 'New') return l.status === 'New' || l.status === 'Not Contacted'
     if (s === 'Contacted') return l.status === 'Contacted' || l.status === 'Meeting Scheduled'
@@ -670,6 +721,7 @@ function KanbanView({ leads, onEdit, onDelete, onConvert, setLeads }) {
                     <span style={{ fontSize: 11, color: '#777' }}>{l.whatsappSent ? 'Messaged' : 'Not Messaged'}</span>
                   </div>
                   <div className="flex gap-1">
+                    <button onClick={() => onWhatsapp(l)} className="btn btn-ghost btn-xs" title="Send WhatsApp message"><Send size={11} /></button>
                     <button onClick={() => onEdit(l)} className="btn btn-ghost btn-xs"><Edit2 size={11} /></button>
                     {col !== 'Converted' && <button onClick={() => onConvert(l)} className="btn btn-ghost btn-xs"><UserPlus size={11} /></button>}
                     <button onClick={() => onDelete(l.id)} className="btn btn-danger btn-xs"><Trash2 size={11} /></button>

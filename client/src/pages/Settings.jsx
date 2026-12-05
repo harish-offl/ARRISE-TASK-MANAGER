@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Save, Building2, User, Bell, Trash2, AlertTriangle, Sun, Moon, Monitor, Check } from 'lucide-react'
+import { Save, Building2, User, Bell, Trash2, AlertTriangle, Sun, Moon, Monitor, Check, MessageSquare, Sparkles, RotateCcw } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
+import { getMessageSettings, saveMessageSettings, buildMessage, NICHE_GROUPS, TEMPLATE_TOKENS } from '../utils/messageTemplates'
 import toast from 'react-hot-toast'
 
 const EMPTY_BIZ = { name: '', address: '', phone: '', email: '', gst: '', logo: '', bank: '', upi: '' }
@@ -20,6 +21,8 @@ export default function Settings({ themePreference, onThemeChange }) {
   const [invFormat, setInvFormat] = useState(() => localStorage.getItem('arrise_inv_format') || 'AD-INV-001')
   const [profile, setProfile] = useState({ name: user?.name || '', email: '' })
   const [confirmReset, setConfirmReset] = useState(false)
+  const [msg, setMsg] = useState(getMessageSettings)
+  const [preview, setPreview] = useState({ group: 'Food & Beverage', business: 'Bon Appetit', city: 'Madurai', rating: '4.8', reviews: '120', website: '' })
 
   const saveBiz = () => {
     localStorage.setItem('arrise_biz_settings', JSON.stringify(biz))
@@ -36,6 +39,28 @@ export default function Settings({ themePreference, onThemeChange }) {
     toast.success('Invoice format saved')
   }
 
+  const saveMessages = () => {
+    saveMessageSettings(msg)
+    toast.success('Custom messages saved')
+  }
+
+  const setNicheTemplate = (group, value) =>
+    setMsg(p => ({ ...p, nicheTemplates: { ...p.nicheTemplates, [group]: value } }))
+
+  const resetNiche = (group) => setNicheTemplate(group, '')
+
+  const previewLead = {
+    company: preview.business || 'Your Business',
+    name: '',
+    category: '',
+    industry: '',
+    city: preview.city,
+    totalScore: preview.rating,
+    reviewsCount: preview.reviews,
+    website: preview.website,
+  }
+  const previewMessage = buildMessage(previewLead, msg, preview.group)
+
   const handleReset = () => {
     resetAllData()
     setConfirmReset(false)
@@ -48,6 +73,7 @@ export default function Settings({ themePreference, onThemeChange }) {
   const TABS = [
     ['business', 'Business'],
     ['invoice', 'Invoice'],
+    ['messages', 'Custom Messages'],
     ['profile', 'Profile'],
     ['notifications', 'Notifications'],
     ['appearance', 'Appearance'],
@@ -135,6 +161,135 @@ export default function Settings({ themePreference, onThemeChange }) {
             <button onClick={saveInvFormat} className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-end' }}>
               <Save size={13} /> Save Format
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Custom Messages ── */}
+      {tab === 'messages' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 760 }}>
+          <div className="card" style={{ padding: 24 }}>
+            <p style={{ fontWeight: 700, fontSize: 15, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <MessageSquare size={16} /> Custom Outreach Messages
+            </p>
+            <p style={{ fontSize: 12, color: '#777', marginBottom: 20 }}>
+              The WhatsApp button on the Leads page picks a message based on the lead&apos;s business niche.
+              Leave a niche blank and the built-in AI writer will create a tailored message automatically.
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>Agency Name</label>
+                  <input className="inp" value={msg.agencyName || ''} onChange={e => setMsg(p => ({ ...p, agencyName: e.target.value }))} placeholder="Your agency name" />
+                </div>
+                <div>
+                  <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>Signature</label>
+                  <input className="inp" value={msg.signature || ''} onChange={e => setMsg(p => ({ ...p, signature: e.target.value }))} placeholder="One line sign-off" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="col-span-2">
+                  <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>Agency Website</label>
+                  <input className="inp" value={msg.agencyWebsite || ''} onChange={e => setMsg(p => ({ ...p, agencyWebsite: e.target.value }))} placeholder="https://your-agency.com" />
+                </div>
+                <div>
+                  <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>Portfolio Link</label>
+                  <input className="inp" value={msg.portfolioUrl || ''} onChange={e => setMsg(p => ({ ...p, portfolioUrl: e.target.value }))} placeholder="https://portfolio..." />
+                </div>
+                <div>
+                  <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>Editing / Drive Link</label>
+                  <input className="inp" value={msg.driveUrl || ''} onChange={e => setMsg(p => ({ ...p, driveUrl: e.target.value }))} placeholder="https://drive.google.com/..." />
+                </div>
+              </div>
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', padding: '10px 12px', border: '1px solid var(--border)', borderRadius: 8 }}>
+                <input type="checkbox" checked={!!msg.smartMode} onChange={e => setMsg(p => ({ ...p, smartMode: e.target.checked }))}
+                  style={{ width: 16, height: 16, accentColor: '#1F1F1F', cursor: 'pointer' }} />
+                <span style={{ fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Sparkles size={14} /> Smart AI writer for niches without a custom message
+                </span>
+              </label>
+
+              <div>
+                <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>Default Message Template (used when Smart AI is off)</label>
+                <textarea className="inp" rows={6} value={msg.defaultTemplate || ''} onChange={e => setMsg(p => ({ ...p, defaultTemplate: e.target.value }))} style={{ resize: 'vertical' }} />
+                <p style={{ fontSize: 11, color: '#AAA', marginTop: 6 }}>
+                  Tokens: {TEMPLATE_TOKENS.map(([token]) => token).join(', ')}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="card" style={{ padding: 24 }}>
+            <p style={{ fontWeight: 700, fontSize: 15, marginBottom: 6 }}>Message by Business Niche</p>
+            <p style={{ fontSize: 12, color: '#777', marginBottom: 16 }}>
+              Write a custom message for a niche, or leave it blank to let the AI writer handle it.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              {Object.keys(NICHE_GROUPS).map(group => (
+                <div key={group}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 3 }}>
+                    <label style={{ fontSize: 12, color: '#777' }}>{group}</label>
+                    {msg.nicheTemplates?.[group] ? (
+                      <button onClick={() => resetNiche(group)} className="btn btn-ghost btn-xs">
+                        <RotateCcw size={11} /> Clear
+                      </button>
+                    ) : (
+                      <span style={{ fontSize: 11, color: '#AAA' }}>AI auto-message</span>
+                    )}
+                  </div>
+                  <textarea className="inp" rows={2} value={msg.nicheTemplates?.[group] || ''}
+                    onChange={e => setNicheTemplate(group, e.target.value)}
+                    placeholder={`Leave blank to auto-write a ${group.toLowerCase()} message`}
+                    style={{ resize: 'vertical' }} />
+                </div>
+              ))}
+            </div>
+            <button onClick={saveMessages} className="btn btn-primary btn-sm" style={{ marginTop: 16 }}>
+              <Save size={13} /> Save Messages
+            </button>
+          </div>
+
+          <div className="card" style={{ padding: 24 }}>
+            <p style={{ fontWeight: 700, fontSize: 15, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Sparkles size={16} /> Live Preview
+            </p>
+            <p style={{ fontSize: 12, color: '#777', marginBottom: 16 }}>
+              See exactly what the lead will receive before you send it.
+            </p>
+            <div className="grid grid-cols-2 gap-3" style={{ marginBottom: 14 }}>
+              <div>
+                <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>Business Type</label>
+                <select className="inp" value={preview.group} onChange={e => setPreview(p => ({ ...p, group: e.target.value }))}>
+                  {Object.keys(NICHE_GROUPS).map(g => <option key={g}>{g}</option>)}
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>Business Name</label>
+                <input className="inp" value={preview.business} onChange={e => setPreview(p => ({ ...p, business: e.target.value }))} />
+              </div>
+              <div>
+                <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>City</label>
+                <input className="inp" value={preview.city} onChange={e => setPreview(p => ({ ...p, city: e.target.value }))} />
+              </div>
+              <div>
+                <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>Website (optional)</label>
+                <input className="inp" value={preview.website} onChange={e => setPreview(p => ({ ...p, website: e.target.value }))} placeholder="https://..." />
+              </div>
+              <div>
+                <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>Rating</label>
+                <input className="inp" value={preview.rating} onChange={e => setPreview(p => ({ ...p, rating: e.target.value }))} placeholder="4.8" />
+              </div>
+              <div>
+                <label style={{ fontSize: 12, color: '#777', display: 'block', marginBottom: 3 }}>Reviews</label>
+                <input className="inp" value={preview.reviews} onChange={e => setPreview(p => ({ ...p, reviews: e.target.value }))} placeholder="120" />
+              </div>
+            </div>
+            <div style={{ background: '#F3F3F1', borderRadius: 8, padding: '14px 16px', whiteSpace: 'pre-wrap', fontSize: 13, lineHeight: 1.55, maxHeight: 340, overflow: 'auto' }}>
+              {previewMessage}
+            </div>
           </div>
         </div>
       )}
