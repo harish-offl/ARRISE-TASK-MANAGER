@@ -13,6 +13,7 @@ import { AppProvider } from './context/AppContext'
 import AuthPage from './pages/AuthPage'
 import LandingPage from './pages/LandingPage'
 import TopBar from './components/TopBar'
+import GuidedTour from './components/GuidedTour'
 import Dashboard from './pages/Dashboard'
 import Leads from './pages/Leads'
 import Clients from './pages/Clients'
@@ -77,6 +78,7 @@ function AppInner() {
   const { user, loading } = useAuth()
   const [authMode, setAuthMode] = useState(null)
   const [page, setPage] = useState('dashboard')
+  const [tourOpen, setTourOpen] = useState(false)
   const [themeSelection, setThemeSelection] = useState(readInitialThemeSelection)
   const [systemDark, setSystemDark] = useState(() =>
     window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -92,6 +94,12 @@ function AppInner() {
       setPage('dashboard')
       setThemeSelection({ userId, preference: readThemePreference(user) })
     }
+  }, [userId])
+
+  useEffect(() => {
+    if (!userId) return
+    const tourKey = `arrise_tour_seen_${encodeURIComponent(userId)}`
+    if (localStorage.getItem(tourKey) !== '1') setTourOpen(true)
   }, [userId])
 
   useEffect(() => {
@@ -114,6 +122,12 @@ function AppInner() {
   }, [])
   const handleThemeChange = useCallback(preference => {
     setThemeSelection({ userId, preference })
+  }, [userId])
+  const closeTour = useCallback(() => {
+    if (userId) {
+      localStorage.setItem(`arrise_tour_seen_${encodeURIComponent(userId)}`, '1')
+    }
+    setTourOpen(false)
   }, [userId])
 
   if (loading) return (
@@ -155,6 +169,7 @@ function AppInner() {
         themePreference={themePreference}
         onThemeChange={handleThemeChange}
         onQuickCreate={handleQuickCreate}
+        onStartTour={() => setTourOpen(true)}
         onLogout={() => setAuthMode('login')}
       />
       <div style={{ flex:1, minWidth:0, overflowY:'auto', background:'var(--background)', color:'var(--text-primary)', padding:'24px' }} className="app-page-content">
@@ -170,6 +185,7 @@ function AppInner() {
             </motion.div>
           </AnimatePresence>
       </div>
+      {tourOpen && <GuidedTour onClose={closeTour} onNavigate={setPage} />}
     </div>
   )
 }

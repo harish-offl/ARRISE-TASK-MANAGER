@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { Search, Plus, Bell, Sun, Moon, Monitor, ChevronDown, X, LayoutDashboard, Users, UserCheck, FolderOpen, CheckSquare, ListTodo, FileText, CreditCard, TrendingUp, Receipt, BarChart2, Calendar, FileArchive, Settings, LogOut, Check } from 'lucide-react'
+import { Search, Plus, Bell, Sun, Moon, Monitor, ChevronDown, X, LayoutDashboard, Users, UserCheck, FolderOpen, CheckSquare, ListTodo, FileText, CreditCard, TrendingUp, Receipt, BarChart2, Calendar, FileArchive, Settings, LogOut, Check, CircleHelp } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import './TopBar.css'
@@ -25,7 +25,7 @@ const getTopBarStyle = () => ({
   color: 'var(--text-primary)'
 })
 
-export default function TopBar({ onNav, active, dark, themePreference, onThemeChange, onQuickCreate, onLogout }) {
+export default function TopBar({ onNav, active, dark, themePreference, onThemeChange, onQuickCreate, onStartTour, onLogout }) {
   const { user, logout } = useAuth()
   const { notifications, setNotifications } = useApp()
   const [plusOpen, setPlusOpen] = useState(false)
@@ -240,6 +240,16 @@ export default function TopBar({ onNav, active, dark, themePreference, onThemeCh
 
       {/* Right actions */}
       <div className="topbar-actions">
+        <button
+          type="button"
+          onClick={onStartTour}
+          className="btn btn-ghost btn-sm topbar-icon-button topbar-tour-button"
+          aria-label="Take a guided tour"
+          title="Take a guided tour"
+        >
+          <CircleHelp size={16} />
+        </button>
+
         {/* Create */}
         <div className="relative" ref={plusRef}>
           <button
@@ -350,6 +360,10 @@ export default function TopBar({ onNav, active, dark, themePreference, onThemeCh
                 <strong>{user?.name || 'User'}</strong>
                 <span>{user?.email || ''}</span>
               </div>
+              <button type="button" onClick={() => { setAccountOpen(false); onStartTour() }}>
+                <CircleHelp size={14} />
+                Take a guided tour
+              </button>
               <button type="button" onClick={handleLogout}>
                 <LogOut size={14} />
                 Logout

@@ -387,4 +387,8 @@
   .topbar-create-label {
     display: none;
   }
+
+  .topbar-tour-button {
+    display: none !important;
+  }
 }
